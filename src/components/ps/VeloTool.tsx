@@ -45,7 +45,7 @@ const n0 = (n: number) => Math.round(n).toLocaleString('en-GB');
 const NATION_OPT = (Object.keys(M.NATION_NOM) as Nation[]).map((k) => ({ value: k, label: M.NATION_NOM[k] }));
 const PRET_OPT = (Object.keys(M.PRET_NOM) as Pret[]).map((k) => ({ value: k, label: M.PRET_NOM[k] }));
 const AGES = P.c2w.rachat.ages.slice(0, 6);
-const RACHAT_OPT = [{ value: '0', label: 'No: hand it back or keep hiring it' }, ...AGES.map((m) => ({ value: String(m), label: m < 24 ? `Buy it at ${m} months` : `Buy it at ${m / 12} years` }))];
+const RACHAT_OPT = [{ value: '0', label: 'No, I will hand it back' }, ...AGES.map((m) => ({ value: String(m), label: m <= 24 ? `Yes, buy it at ${m} months` : `Yes, keep hiring it, buy it at ${m / 12} years` }))];
 const DUREE_OPT = [{ value: '12', label: '12 months' }, { value: '18', label: '18 months' }, { value: '24', label: '24 months' }];
 const BANDE_OPT = [{ value: 'a21', label: '21 or over' }, { value: 'a18', label: '18 to 20' }, { value: 'a16', label: 'Under 18' }, { value: 'apprenti', label: 'Apprentice (first year or under 19)' }];
 const src = (k: string, texte?: string) => (SOURCES[k] ? <a href={SOURCES[k].url} className="underline" target="_blank" rel="nofollow noopener noreferrer">{texte ?? SOURCES[k].label}</a> : null);
@@ -96,9 +96,9 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
   const champPrix = prixFixe ? null : <NumberField id={`${id}-prix`} label="Bike and kit, VAT included" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} />;
   const champSalaire = <NumberField id={`${id}-salaire`} label="Your yearly salary before tax" unit="£" value={salaire} onChange={(x) => { t('salaire'); setSalaire(x); }} min={0} max={500000} />;
   const champNation = <SelectField id={`${id}-nation`} label="You pay income tax in" value={nation} onChange={(x) => { t('nation'); setNation(x as Nation); }} options={NATION_OPT} />;
-  const champPret = <SelectField id={`${id}-pret`} label="Student loan" value={pret} onChange={(x) => { t('pret'); setPret(x as Pret); }} options={PRET_OPT} />;
+  const champPret = <SelectField id={`${id}-pret`} label="Student loan" value={pret} onChange={(x) => { t('pret'); setPret(x as Pret); }} options={PRET_OPT} help="Your plan is on your payslip." />;
   const champDuree = <SelectField id={`${id}-duree`} label="Length of the hire" value={String(duree)} onChange={(x) => { t('duree'); setDuree(Number(x)); }} options={DUREE_OPT} />;
-  const champRachat = <SelectField id={`${id}-rachat`} label="Keep the bike after the hire?" value={rachat} onChange={(x) => { t('rachat'); setRachat(x); }} options={RACHAT_OPT} />;
+  const champRachat = <SelectField id={`${id}-rachat`} label="Keep the bike after the hire?" value={rachat} onChange={(x) => { t('rachat'); setRachat(x); }} options={RACHAT_OPT} help="Most schemes let you keep hiring it after the first hire, then buy it for less." />;
 
   let sources: ReactNode = null;
   const details = (contenu: ReactNode) => { sources = contenu; return null; };
@@ -130,19 +130,20 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     </>);
     result = (<>
       <Head label={Number(rachat) ? 'What the bike really costs you, fee included' : 'What the bike really costs you'} value={gbp(r.final)} sub={`${gbp(prix)} taken from your gross pay (${gbp(r.mensuel)} a month for ${duree} months) saves ${gbp(r.economie)}: ${pc(marginal)} of the price.`} />
+      {nation === 'ecosse' && (() => { const e = M.c2w({ prix, salaire, pret, pg: pg === 'oui', duree, rachatMois: Number(rachat) }).final; const d = Math.round(e - r.final); return <p data-nation className="mt-2 text-sm font-medium text-navy-900">In England, Wales or Northern Ireland the same bike would cost you {gbp(e)}: {d > 0 ? `Scotland saves you ${gbp(d)} more.` : d < 0 ? `Scotland costs you ${gbp(-d)} more.` : 'no difference at your salary.'}</p>; })()}
       <Rows rows={[
         ['Price of bike and kit', gbp(prix)],
-        ['Income tax you no longer pay', `−${gbp(r.ecoImpot)}`],
+        [`Income tax you no longer pay (${pc(r.ecoImpot / (r.sacrificeAn * r.annees || 1))} on this slice)`, `−${gbp(r.ecoImpot)}`],
         ['National Insurance you no longer pay', `−${gbp(r.ecoNi)}`],
         ...(r.ecoPret > 0.5 ? [['Student loan you no longer repay', `−${gbp(r.ecoPret)}`] as [string, string]] : []),
         ...(Number(rachat) ? [[`Fee to keep it (HMRC value at ${Number(rachat) < 24 ? `${rachat} months` : `${Number(rachat) / 12} years`})`, `+${gbp(r.frais)}`] as [string, string]] : []),
         ['Your real cost', gbp(r.final), true],
         ['Take-home pay lower by, each month', gbp(r.netMensuel)],
       ]} />
-      {nation === 'ecosse' && <p data-nation className="mt-3 text-sm text-navy-900">The same bike for someone paying tax in England, Wales or Northern Ireland: {gbp(M.c2w({ prix, salaire, pret, pg: pg === 'oui', duree, rachatMois: Number(rachat) }).final)}.{Math.abs(M.c2w({ prix, salaire, pret, duree }).final - r.final) < 1 ? ' At your salary the Scottish rates make no difference.' : ''}</p>}
-      {!Number(rachat) && <p data-rachat className="mt-3 text-sm text-navy-900">This is before any fee to keep the bike. To own it, add about {gbp(prix * M.tauxRachat(prix, 12))} if you buy it at 12 months, or {gbp(prix * M.tauxRachat(prix, 48))} after a 4-year extended hire: choose it in “Keep the bike after the hire?”.</p>}
+      {pret === 'aucun' && <p data-pret className="mt-3 text-sm text-navy-900">Student loan? Choose your plan above: it can add 9% to the saving.</p>}
+      {!Number(rachat) && <p data-rachat className="mt-3 text-sm text-navy-900">To keep the bike, add about {gbp(prix * M.tauxRachat(prix, 12))} if you buy it at 12 months, or {gbp(prix * M.tauxRachat(prix, 48))} if you keep hiring it to year 4 (choose above).</p>}
       {!f.ok && <p data-alerte className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-navy-900">This would take your pay to {gbp2(f.horaire)} an hour, below the minimum wage of {gbp2(f.taux)}: the employer cannot accept it. Most you could sacrifice: {gbp(f.maxMensuel)} a month. A longer hire or a cheaper bike can fit.</p>}
-      {prix > P.c2w.limiteFsma && <p className="mt-3 text-sm text-navy-700">Above {gbp(P.c2w.limiteFsma)}, your employer must go through an approved scheme provider (the big ones are). Not sure your employer runs the scheme at all? Ask HR: “Do we have Cycle to Work?”</p>}
+      {prix > P.c2w.limiteFsma && <p className="mt-3 text-sm text-navy-700">Over {gbp(P.c2w.limiteFsma)}? Fine with any large scheme provider. Not sure your employer has the scheme? Ask HR.</p>}
       <EtapeSuivante texte={Number(rachat) ? 'The fee is set at the end, in a separate agreement: nothing in the hire can promise it.' : 'Ask HR for a Cycle to Work voucher for this amount (some providers call it a certificate), then spend it at a bike shop that takes it.'} lien={liens.rachat && !Number(rachat) ? ['What it costs to keep the bike at the end', liens.rachat] : liens.trajet ? ['How fast it pays back against the car', liens.trajet] : undefined} />
       {details(<>{taxNote} Your employer also saves {gbp(r.employeur)} of its own National Insurance at {pc(P.ni.employeur)}. We assume your pay and the rates stay as they are during the hire.</>)}
     </>);
@@ -227,7 +228,7 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     champs = mode === 'assurance' ? [{}, {}, { options: ACCEL_OPT }] : [{}, {}, { options: [1, 2] }, { options: ACCEL_OPT }, {}];
     suppose = `Example for a ${watts} W motor that stops helping at ${mph} mph${accel === 'complet' ? ', with a throttle' : ''}`;
     form = grille(<>
-      <NumberField id={`${id}-watts`} label="Motor power, from the plate or the advert" unit="W" value={watts} onChange={(x) => { t('watts'); setWatts(x); }} min={50} max={3000} help="The law looks at the continuous rated power (250 W at most). Adverts often quote peak power: ask the seller for the continuous rating." />
+      <NumberField id={`${id}-watts`} label="Motor power, from the plate or the advert" unit="W" value={watts} onChange={(x) => { t('watts'); setWatts(x); }} min={50} max={3000} help="If the advert says 250 W, that is usually the legal figure. If it says 500 W or more, ask the seller for the continuous power: the limit is 250 W." />
       <NumberField id={`${id}-mph`} label="Assist stops at" unit="mph" value={mph} onChange={(x) => { t('mph'); setMph(x); }} min={5} max={50} decimals={1} help="The legal limit is 15.5 mph (25 km/h)." />
       {mode === 'eapc' && <Toggle id={`${id}-pedales`} label="Can it be pedalled like a normal bike?" value={pedales} onChange={(x) => { t('pedales'); setPedales(x); }} options={[{ value: 'oui', label: 'Yes' }, { value: 'non', label: 'No' }]} />}
       <SelectField id={`${id}-accel`} label="Throttle" value={accel} onChange={(x) => { t('accel'); setAccel(x as Accel); }} options={ACCEL_OPT} className="sm:col-span-2" />
@@ -237,13 +238,16 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     </>);
     const assure = v.statut === 'eapc' ? 'Not required by law; theft and liability cover are your choice' : 'Required, with a licence, registration, tax and a motorcycle helmet';
     result = (<>
-      <Head label={mode === 'assurance' ? 'Insurance required by law?' : 'What the law says about this bike'} reponse={mode === 'assurance' ? (v.statut === 'eapc' ? 'No' : 'Yes, motor insurance') : rep} ton={ton} value={v.statut === 'eapc' ? 'EAPC' : v.statut === 'approbation' ? 'twist and go' : 'moped or motorcycle'} verdict />
+      <Head label={mode === 'assurance' ? 'Insurance required by law?' : 'What the law says about this bike'} reponse={mode === 'assurance' ? (v.statut === 'eapc' ? 'No' : 'Yes, motor insurance') : rep} ton={ton} value={v.statut === 'eapc' ? 'an electrically assisted pedal cycle (EAPC)' : v.statut === 'approbation' ? 'twist and go, needs approval' : 'moped or motorcycle'} verdict />
       <Rows rows={[
         ['Rules met', v.raisons.length ? `no: ${v.raisons.join('; ')}` : `yes: ${P.eapc.watts} W or less, help stops by ${P.eapc.mph} mph`],
         ['Insurance', assure],
+        ...(mode === 'eapc' ? [[`Rider aged ${age}`, v.ageOk ? `fine: ${P.eapc.age} or over` : `too young: ${P.eapc.age} or over only`] as [string, string]] : []),
+        ['Licence, registration, road tax', v.statut === 'eapc' ? 'none needed' : 'all needed, with a motorcycle helmet'],
+        ['Helmet', v.statut === 'eapc' ? 'not required by law, recommended' : 'motorcycle helmet required'],
         ['Where you can ride', v.statut === 'eapc' ? 'roads, cycle lanes and tracks; never the pavement' : 'not on roads, cycle lanes or paths unless registered, taxed and insured like a moped'],
       ]} />
-      <EtapeSuivante texte={v.statut === 'approbation' ? 'Ask the seller for the type approval certificate; without it, an individual approval (MSVA) is the route, in the low powered moped category.' : v.statut === 'moteur' ? 'As described, this bike is not road-legal as an e-bike. Before you buy, look for a motor rated 250 W continuous with help that stops at 15.5 mph; otherwise it must be approved, registered, taxed and insured like a moped.' : 'Northern Ireland applies the same 250 W and 15.5 mph rules.'} lien={liens.c2w && v.statut === 'eapc' ? ['Buy it through Cycle to Work', liens.c2w] : undefined} />
+      <EtapeSuivante texte={v.statut === 'approbation' ? 'Ask the seller for the type approval certificate; without it, an individual approval (MSVA) is the route, in the low powered moped category.' : v.statut === 'moteur' ? 'As described, this bike is not road-legal as an e-bike. Before you buy, look for a motor rated 250 W continuous with help that stops at 15.5 mph; otherwise it must be approved, registered, taxed and insured like a moped.' : `Anyone aged ${P.eapc.age} or over can ride it on roads and cycle lanes like an ordinary bicycle, in England, Scotland, Wales and Northern Ireland.`} lien={liens.c2w && v.statut === 'eapc' ? ['Buying it through your work? Cycle to Work', liens.c2w] : undefined} />
       {details(<>{src('eapcFiche')}; {src('eapcRegles')}; {src('nidirect')}.</>)}
     </>);
   } else if (mode === 'trajet') {

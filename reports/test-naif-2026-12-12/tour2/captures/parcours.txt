@@ -1,0 +1,18 @@
+01 / → /en/
+02 menu ☰ ouvert (rubriques dépliées)
+01 même page, replis ouverts (« 01-accueil-replis-… »)
+03 /en/best-electric-bike/
+03 même page, replis ouverts (« 03-en-best-electric-bike-replis-… »)
+04 /en/specialized-turbo-tero-4-eq/
+04 même page, replis ouverts (« 04-en-specialized-turbo-tero-4-eq-replis-… »)
+05 /en/cycle-to-work-ownership-fee/
+05 même page, replis ouverts (« 05-en-cycle-to-work-ownership-fee-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+06 /en/ → /en/?salaire=41000&prix=2800&nation=ruk (gestes : taper=#outil-accueil-salaire=41000 · taper=#outil-accueil-prix=2800)
+06 même page, replis ouverts (« 06-en-41000-2800-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+07 /en/cycle-to-work-scotland/ → /en/cycle-to-work-scotland/?salaire=38000&prix=1800&nation=ecosse (gestes : taper=#outil-cycle-to-work-scotland-salaire=38000 · taper=#outil-cycle-to-work-scotland-prix=1800)
+07 même page, replis ouverts (« 07-en-cycle-to-work-scotland-38000-1800-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+08 /en/electric-bike-laws-uk/ (gestes : taper=#outil-electric-bike-laws-uk-watts=250 · taper=#outil-electric-bike-laws-uk-mph=15)
+08 même page, replis ouverts (« 08-en-electric-bike-laws-uk-250-15-replis-… »)

@@ -5,7 +5,7 @@ export interface NavLink { href: string; label: string } export interface NavCat
 const CORE: Record<string, string> = { home: 'Cycle to Work e-bike calculator', method: 'Method and sources', about: 'About', widget: 'Embed the calculator', contact: 'Contact', editorial: 'Editorial policy', privacy: 'Privacy', terms: 'Legal notice', cookies: 'Cookies' };
 /** Menu labels: one or two words (§10.3), each section with a short line saying what is in it. */
 const GROUP_LABEL: Record<Group, string> = { c2w: 'Cycle to Work', rules: 'Rules', costs: 'Costs', types: 'Types', models: 'Models' };
-const GROUP_SUB: Record<Group, string> = { c2w: 'Saving, end fee, Scotland', rules: 'EAPC, throttle, insurance', costs: 'Against the car, charging', types: 'Folding, cargo, mountain', models: 'Sheets with price and battery' };
+const GROUP_SUB: Record<Group, string> = { c2w: 'Saving, end fee, Scotland', rules: 'Is it legal? Throttle, insurance', costs: 'Against the car, charging', types: 'Folding, cargo, mountain', models: 'Sheets with price and battery' };
 const GROUP_LONG: Record<Group, string> = { c2w: 'Cycle to Work scheme', rules: 'E-bike rules and insurance', costs: 'Running costs', types: 'E-bikes by type', models: 'E-bike models' };
 export const label = (id: string, _lang: Locale = 'en') => CORE[id] ?? pageById(id)?.en.nav ?? id;
 const link = (id: string, lang: Locale): NavLink => ({ href: route(id, lang), label: label(id, lang) });
