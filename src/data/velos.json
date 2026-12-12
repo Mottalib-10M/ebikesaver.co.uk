@@ -24,8 +24,8 @@
   "photo": {
    "file": "brompton-electric-g-line.jpg",
    "width": 1000,
-   "height": 750,
-   "alt": "Orange Brompton Electric G Line folding e-bike with a grey-and-blue front bag, side view, on a wooden display stand next to a Cyclingworld Europe 2025 award certificate",
+   "height": 574,
+   "alt": "Orange Brompton Electric G Line folding e-bike with a grey-and-blue front bag, side view, on a display stand next to a Cyclingworld Europe 2025 award certificate (cropped)",
    "author": "Matti Blume",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -36,7 +36,7 @@
  {
   "slug": "tern-gsd-s10",
   "brand": "Tern",
-  "model": "GSD",
+  "model": "GSD S10",
   "version": "GSD S10, third generation",
   "category": "cargo",
   "priceGBP": 5900,
@@ -104,7 +104,7 @@
  {
   "slug": "specialized-turbo-tero-4-eq",
   "brand": "Specialized",
-  "model": "Turbo Tero",
+  "model": "Turbo Tero 4.0 EQ",
   "version": "Turbo Tero 4.0 EQ (rack and mudguards); photo: Turbo Tero, trim not readable",
   "category": "commuter",
   "priceGBP": 2999,

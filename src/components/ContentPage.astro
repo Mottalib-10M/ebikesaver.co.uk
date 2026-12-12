@@ -41,10 +41,10 @@ const methodHref = route('method', lang);
     </header>
     <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id={`outil-${page.id}`} opts={page.outil} methodHref={methodHref} /></div>
   </Fragment>
-  {v && <FicheVelo v={v} />}
   <article>
     <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mt-6 mb-3" />
     <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a>, an independent publisher with no link to any bike shop, maker or Cycle to Work provider. · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
   </article>
+  {v && <FicheVelo v={v} />}
   <Fragment slot="fond" set:html={x.body(H)} />
 </PageLayout>

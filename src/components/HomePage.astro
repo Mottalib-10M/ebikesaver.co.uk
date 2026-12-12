@@ -35,6 +35,7 @@ const EX = P.exemple.valeurs;
     <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id="outil-accueil" opts={{ mode: 'c2w' }} methodHref={route('method', lang)} /></div>
   </Fragment>
   <p class="mt-2 text-base font-medium text-navy-900">Free and independent: we sell no bikes, run no scheme and ask for no name, email or phone number.</p>
+  <p data-porte-loi class="mt-2 text-base text-navy-900">Not on a payroll, or checking a bike you saw online? <a href={route('electric-bike-laws-uk', lang)} class="font-semibold underline">Is your e-bike road-legal? Check it against the 250 W and 15.5 mph rules</a>.</p>
   {fiches.length > 0 && (
     <section data-chrome data-modeles class="mt-8">
       <h2 class="text-2xl font-bold text-navy-900">E-bikes people in the UK look for, and what they cost through Cycle to Work</h2>
