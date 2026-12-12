@@ -1,0 +1,22 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import LegalIdentity from '../../components/LegalIdentity.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+const lang = 'en';
+---
+<PageLayout title={`Contact – ${SITE_NAMES[lang]}`} description="Write to the publisher of E-Bike Saver: report a tax rate or a bike price that has changed, a figure that looks wrong, a question on the method, or embed the calculator." lang={lang} noindex={true} breadcrumbs={[{ label: 'Contact' }]} showAuthor={false}>
+  <header slot="bandeau" class="pb-6"><h1 class="text-[1.75rem] font-bold max-sm:leading-tight sm:text-3xl md:text-4xl">Contact</h1></header>
+  <div class="prose prose-slate max-w-none">
+    <p>One address, read every week: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We are not a Cycle to Work provider: for a certificate, a hire agreement or a payment, ask your HR team or your provider.</p>
+    <h2>Reporting a change</h2>
+    <p>Send the link of the official page or the maker's page that changed. Please do not send payslips or agreements with your name: we do not need them. The procedure is in the <a href={route('editorial', lang)}>editorial policy</a>.</p>
+    <h2>What we cannot do</h2>
+    <p>We recommend no shop, provider or brand, check no agreement and give no tax or legal advice.</p>
+    <h2>Embedding the calculator</h2>
+    <p>Employers, cycling groups and local media can embed the Cycle to Work calculator for free. The code is on <a href={route('widget', lang)}>Embed the calculator</a>.</p>
+    <h2>Publisher</h2>
+    <LegalIdentity lang={lang} />
+    <p>{AUTHOR_NAME} is responsible for the content of E-Bike Saver; full details are in the <a href={route('terms', lang)}>legal notice</a>. Updated: {LAST_UPDATED}.</p>
+  </div>
+</PageLayout>

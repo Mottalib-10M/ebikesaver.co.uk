@@ -1,0 +1,11 @@
+---
+/** The page's calculator (src/content: `outil`), with links to the other tools. */
+import VeloTool from './VeloTool';
+import { route, ROUTES } from '../../i18n/routes';
+import type { Outil } from '../../lib/guide-types';
+interface Props { id: string; opts: Outil; methodHref?: string }
+const { id, opts, methodHref } = Astro.props;
+const lien = (rid: string) => (ROUTES.some((r) => r.id === rid) ? route(rid, 'en') : undefined);
+const liens = Object.fromEntries(Object.entries({ c2w: lien('home'), rachat: lien('cycle-to-work-ownership-fee'), trajet: lien('e-bike-vs-car'), assurance: lien('electric-bike-insurance'), charge: lien('e-bike-charging-cost') }).filter(([, v]) => v)) as Record<string, string>;
+---
+<VeloTool client:load id={id} {...opts} methodHref={methodHref} liens={liens} />

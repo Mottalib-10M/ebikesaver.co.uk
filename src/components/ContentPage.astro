@@ -1,0 +1,50 @@
+---
+/**
+ * One page from `src/content/pages/`. Order (RECETTE §5, §9.3, §21): in the band, H1, the short answer and the
+ * calculator; on a model sheet, the photo and the maker's figures; then the quotable block, the byline and the
+ * background text folded in <Fond>. FAQ, related pages, sources and author box come from PageLayout (§7).
+ */
+import PageLayout from '../layouts/PageLayout.astro';
+import Clamp from './Clamp.astro';
+import Outil from './ps/Outil.astro';
+import FicheVelo from './FicheVelo.astro';
+import { route, ROUTES, type Locale } from '../i18n/routes';
+import { label } from '../i18n/nav';
+import { t } from '../i18n/ui';
+import { pageById } from '../lib/guides';
+import { helpers, SOURCES } from '../lib/helpers';
+import { velo } from '../lib/velos';
+import { articleSchema, faqSchema, breadcrumbSchema, webPageSchema, webApplicationSchema } from '../lib/seo';
+import { AUTHOR_NAME, SITE_URL } from '../data/site-config';
+import type { PageDef } from '../lib/guide-types';
+interface Props { page: PageDef; lang: Locale }
+const { page, lang } = Astro.props;
+const x = page[lang];
+const ui = t(lang);
+const path = route(page.id, lang);
+const H = helpers(lang);
+const resume = x.resume(H);
+const faqs = x.faqs(H);
+const v = page.velo ? velo(page.velo) : null;
+const jsonLd = [articleSchema({ title: x.h1, description: x.description, path, lang }), webPageSchema({ name: x.h1, description: x.description, path, lang }), breadcrumbSchema([{ name: ui.breadcrumbHome, path: route('home', lang) }, { name: x.nav, path }]), webApplicationSchema({ name: x.h1, description: x.description, path, lang })];
+if (v) jsonLd.push(JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: `${v.brand} ${v.model}`, brand: { '@type': 'Brand', name: v.brand }, image: `${SITE_URL}/photos/${v.photo.file}`, ...(v.priceGBP ? { offers: { '@type': 'Offer', price: v.priceGBP, priceCurrency: 'GBP', url: v.specUrl } } : {}) }));
+if (faqs.length) jsonLd.push(faqSchema(faqs, lang));
+const related = page.related.filter((id) => ROUTES.some((r) => r.id === id)).map((id) => ({ href: route(id, lang), name: label(id, lang), description: pageById(id)?.[lang].card ?? '' }));
+const sources = [...page.sources.map((k) => ({ name: SOURCES[k].label, url: SOURCES[k].url })), ...(v ? [{ name: `${v.brand}, ${v.model}: the maker's page (read on ${H.date(v.specRead)})`, url: v.specUrl }] : [])];
+const methodHref = route('method', lang);
+---
+<PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} related={related} sources={sources} breadcrumbs={[{ label: x.nav }]} fondTitre={v ? 'More on this bike, and the sums in detail' : 'Tables, worked examples and the rules in detail'}>
+  <Fragment slot="bandeau">
+    <header class="mb-4">
+      <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
+      <p class="mt-2 text-base text-navy-700 sm:text-lg" set:html={x.intro(H)} />
+    </header>
+    <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id={`outil-${page.id}`} opts={page.outil} methodHref={methodHref} /></div>
+  </Fragment>
+  {v && <FicheVelo v={v} />}
+  <article>
+    <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mt-6 mb-3" />
+    <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a>, an independent publisher with no link to any bike shop, maker or Cycle to Work provider. · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
+  </article>
+  <Fragment slot="fond" set:html={x.body(H)} />
+</PageLayout>

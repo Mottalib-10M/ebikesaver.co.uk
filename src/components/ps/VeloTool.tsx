@@ -1,0 +1,303 @@
+/**
+ * E-bike checker, one component, several modes on one engine (lib/engine/velo.ts, data/params-2026.json).
+ * First render = build defaults (params.exemple); the shared link is read after mount (RECETTE §17.5).
+ * The result follows typing (no Calculate button, §17.2). No personal data: a salary band, never a name.
+ */
+import { useEffect, useState, type ReactNode } from 'react';
+import SelectField from '../ui/SelectField';
+import NumberField from '../ui/NumberField';
+import Toggle from '../ui/Toggle';
+import { Shell, Head, Rows, Note, EtapeSuivante } from '../calc/kit';
+import { REPLI, Chevron } from '../calc/MiniSim';
+import * as M from '../../lib/engine/velo';
+import type { Nation, Pret, Accel, Bande } from '../../lib/engine/velo';
+import { P } from '../../lib/engine/params';
+import { VELOS, WH_MILE, type Categorie } from '../../lib/velos';
+import { SOURCES } from '../../lib/helpers';
+import { readParams, updateURL } from '../../lib/url-state';
+
+export type Mode = 'c2w' | 'regles' | 'rachat' | 'reste' | 'budget' | 'eapc' | 'trajet' | 'charge' | 'autonomie' | 'assurance';
+export interface Opts {
+  mode: Mode;
+  /** Price fixed by the page (a model sheet), and the model's name. */
+  prix?: number; modele?: string;
+  /** Salary or nation given by the page (Scotland page, higher rate page). */
+  salaire?: number; nation?: Nation; pret?: Pret;
+  /** Budget page: one category of bikes. */
+  categorie?: Categorie;
+  /** EAPC page focus: the throttle question first. */
+  accel?: Accel;
+  /** Battery given by the page (model sheet). */
+  wh?: number;
+  /** Commute: compare with public transport rather than a car. */
+  transport?: boolean;
+  /** Rules page for 2027: minimum wage from 1 April 2027. */
+  futur?: boolean;
+}
+interface Props extends Opts { id: string; methodHref?: string; liens?: Record<string, string> }
+
+const EX = P.exemple.valeurs;
+const gbp = (n: number) => `${n < 0 ? '−' : ''}£${Math.round(Math.abs(n)).toLocaleString('en-GB')}`;
+const gbp2 = (n: number) => `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pc = (x: number) => `${(Math.round(x * 1000) / 10).toLocaleString('en-GB')}%`;
+const pence = (n: number) => `${n.toLocaleString('en-GB', { maximumFractionDigits: 1 })}p`;
+const n0 = (n: number) => Math.round(n).toLocaleString('en-GB');
+const NATION_OPT = (Object.keys(M.NATION_NOM) as Nation[]).map((k) => ({ value: k, label: M.NATION_NOM[k] }));
+const PRET_OPT = (Object.keys(M.PRET_NOM) as Pret[]).map((k) => ({ value: k, label: M.PRET_NOM[k] }));
+const AGES = P.c2w.rachat.ages.slice(0, 6);
+const RACHAT_OPT = [{ value: '0', label: 'Hand it back or keep hiring it' }, ...AGES.map((m) => ({ value: String(m), label: m < 24 ? `Buy it at ${m} months` : `Buy it at ${m / 12} years` }))];
+const DUREE_OPT = [{ value: '12', label: '12 months' }, { value: '18', label: '18 months' }, { value: '24', label: '24 months' }];
+const BANDE_OPT = [{ value: 'a21', label: '21 or over' }, { value: 'a18', label: '18 to 20' }, { value: 'a16', label: 'Under 18' }, { value: 'apprenti', label: 'Apprentice (first year or under 19)' }];
+const src = (k: string, texte?: string) => (SOURCES[k] ? <a href={SOURCES[k].url} className="underline" target="_blank" rel="nofollow noopener noreferrer">{texte ?? SOURCES[k].label}</a> : null);
+const taxNote = <>Rates: {src('taux', `HMRC rates and thresholds for employers, ${P.taxYear}`)}. End-of-hire values: {src('eim21667a', 'HMRC EIM21667a')}.</>;
+
+export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: salPage, nation: nationPage, pret: pretPage, categorie, accel: accelPage = 'aucun', wh: whPage, transport = false, futur = false, methodHref, liens = {} }: Props) {
+  const [prix, setPrix] = useState<number>(prixPage ?? EX.prix);
+  const [salaire, setSalaire] = useState<number>(salPage ?? EX.salaire);
+  const [nation, setNation] = useState<Nation>(nationPage ?? (EX.nation as Nation));
+  const [pret, setPret] = useState<Pret>(pretPage ?? (EX.pret as Pret));
+  const [pg, setPg] = useState('non');
+  const [duree, setDuree] = useState<number>(EX.duree);
+  const [rachat, setRachat] = useState(mode === 'rachat' ? '12' : '0');
+  const [heures, setHeures] = useState<number>(EX.heures);
+  const [bande, setBande] = useState<Bande>('a21');
+  const [emploi, setEmploi] = useState('salarie');
+  const [mois, setMois] = useState(4);
+  const [budget, setBudget] = useState(1500);
+  const [watts, setWatts] = useState(250);
+  const [mph, setMph] = useState(15.5);
+  const [pedales, setPedales] = useState('oui');
+  const [accel, setAccel] = useState<Accel>(accelPage);
+  const [approuve, setApprouve] = useState('non');
+  const [horsRoute, setHorsRoute] = useState('non');
+  const [age, setAge] = useState(30);
+  const [distance, setDistance] = useState<number>(EX.distance);
+  const [jours, setJours] = useState<number>(EX.jours);
+  const [mpg, setMpg] = useState<number>(EX.mpg);
+  const [pLitre, setPLitre] = useState<number>(P.carburant.essence);
+  const [parking, setParking] = useState(0);
+  const [billet, setBillet] = useState(30);
+  const [wh, setWh] = useState<number>(whPage ?? 500);
+  const [charges, setCharges] = useState(2);
+  const [whMile, setWhMile] = useState<number>(WH_MILE);
+  const [elecP, setElecP] = useState<number>(P.energie.elec);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const t = (k: string) => setTouched((x) => (x[k] ? x : { ...x, [k]: true }));
+  const prixFixe = prixPage !== undefined && mode === 'c2w';
+
+  useEffect(() => {
+    const u = readParams(window.location.search);
+    const s = Number(u.get('salaire')); if (s > 0 && s < 1e7 && salPage === undefined) setSalaire(s);
+    const p = Number(u.get('prix')); if (p > 0 && p < 1e6 && prixPage === undefined) setPrix(p);
+    const n = u.get('nation'); if ((n === 'ruk' || n === 'ecosse') && !nationPage) setNation(n);
+  }, []);
+  useEffect(() => { if (['c2w', 'regles', 'rachat', 'reste', 'budget'].includes(mode)) updateURL({ salaire, prix, nation }); }, [salaire, prix, nation]);
+
+  const champPrix = prixFixe ? null : <NumberField id={`${id}-prix`} label="Price of the bike and kit" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} help="Bike plus lock, lights and helmet, VAT included." />;
+  const champSalaire = <NumberField id={`${id}-salaire`} label="Your yearly salary before tax" unit="£" value={salaire} onChange={(x) => { t('salaire'); setSalaire(x); }} min={0} max={500000} />;
+  const champNation = <SelectField id={`${id}-nation`} label="You pay income tax in" value={nation} onChange={(x) => { t('nation'); setNation(x as Nation); }} options={NATION_OPT} />;
+  const champPret = <SelectField id={`${id}-pret`} label="Student loan" value={pret} onChange={(x) => { t('pret'); setPret(x as Pret); }} options={PRET_OPT} />;
+  const champDuree = <SelectField id={`${id}-duree`} label="Length of the hire" value={String(duree)} onChange={(x) => { t('duree'); setDuree(Number(x)); }} options={DUREE_OPT} />;
+  const champRachat = <SelectField id={`${id}-rachat`} label="At the end" value={rachat} onChange={(x) => { t('rachat'); setRachat(x); }} options={RACHAT_OPT} />;
+
+  let sources: ReactNode = null;
+  const details = (contenu: ReactNode) => { sources = contenu; return null; };
+  const blocSources = (contenu: ReactNode) => (
+    <details data-details className="group mt-4 border-t border-navy-200 pt-3 text-sm">
+      <summary className={REPLI}>Details and sources<Chevron /></summary>
+      <Note>{contenu} How we compute it: {methodHref ? <a href={methodHref} className="underline">method</a> : 'see the method page'}.</Note>
+    </details>
+  );
+  const empile = (['rachat', 'charge', 'autonomie', 'assurance'] as Mode[]).includes(mode);
+  const grille = (c: ReactNode) => <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">{c}</div>;
+  let form: ReactNode, result: ReactNode, suppose = '', champs: Array<{ options?: unknown }> = [];
+
+  if (mode === 'c2w') {
+    const r = M.c2w({ prix, salaire, nation, pret, pg: pg === 'oui', duree, rachatMois: Number(rachat) });
+    const f = M.plancher({ salaire, mensuel: r.mensuel, heures, bande });
+    const marginal = r.pct;
+    champs = [...(prixFixe ? [] : [{}]), {}, { options: NATION_OPT }, { options: PRET_OPT }, { options: DUREE_OPT }, { options: RACHAT_OPT }];
+    suppose = modele ? `Example for the ${modele} at ${gbp(prix)}, a £${n0(salaire)} salary in ${nation === 'ecosse' ? 'Scotland' : 'England'}` : `Example for a ${gbp(prix)} e-bike and a £${n0(salaire)} salary in ${nation === 'ecosse' ? 'Scotland' : 'England'}`;
+    form = grille(<>
+      {champPrix}{champSalaire}{champNation}{champPret}{champDuree}{champRachat}
+      <details className="group sm:col-span-2"><summary className={REPLI}>Hours, age, postgraduate loan<Chevron /></summary>
+        <div className="mt-4 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          <NumberField id={`${id}-heures`} label="Paid hours a week" value={heures} onChange={(x) => { t('heures'); setHeures(x); }} min={1} max={80} decimals={1} help="Used only to check the minimum wage floor." />
+          <SelectField id={`${id}-bande`} label="Your age" value={bande} onChange={(x) => { t('bande'); setBande(x as Bande); }} options={BANDE_OPT} />
+          <Toggle id={`${id}-pg`} label="Postgraduate loan too" value={pg} onChange={(x) => { t('pg'); setPg(x); }} options={[{ value: 'non', label: 'No' }, { value: 'oui', label: 'Yes' }]} />
+        </div>
+      </details>
+    </>);
+    result = (<>
+      <Head label={Number(rachat) ? 'What the bike really costs you, fee included' : 'What the bike really costs you'} value={gbp(r.final)} sub={`${gbp(prix)} taken from your gross pay (${gbp(r.mensuel)} a month for ${duree} months) saves ${gbp(r.economie)}: ${pc(marginal)} of the price.`} />
+      <Rows rows={[
+        ['Price of bike and kit', gbp(prix)],
+        ['Income tax you no longer pay', `−${gbp(r.ecoImpot)}`],
+        ['National Insurance you no longer pay', `−${gbp(r.ecoNi)}`],
+        ...(r.ecoPret > 0.5 ? [['Student loan you no longer repay', `−${gbp(r.ecoPret)}`] as [string, string]] : []),
+        ...(Number(rachat) ? [[`Fee to keep it (HMRC value at ${Number(rachat) < 24 ? `${rachat} months` : `${Number(rachat) / 12} years`})`, `+${gbp(r.frais)}`] as [string, string]] : []),
+        ['Your real cost', gbp(r.final), true],
+        ['Take-home pay lower by, each month', gbp(r.netMensuel)],
+      ]} />
+      {!f.ok && <p data-alerte className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-navy-900">This would take your pay to {gbp2(f.horaire)} an hour, below the minimum wage of {gbp2(f.taux)}: the employer cannot accept it. Most you could sacrifice: {gbp(f.maxMensuel)} a month. A longer hire or a cheaper bike can fit.</p>}
+      {prix > P.c2w.limiteFsma && <p className="mt-3 text-sm text-navy-700">Above {gbp(P.c2w.limiteFsma)}, your employer needs FCA authorisation or a scheme provider that has it. Most providers do; ask HR which one you use.</p>}
+      <EtapeSuivante texte={Number(rachat) ? 'The fee is set at the end, in a separate agreement: nothing in the hire can promise it.' : 'Ask HR or the scheme provider for a certificate for this amount, then take it to a shop that accepts it.'} lien={liens.rachat && !Number(rachat) ? ['What it costs to keep the bike at the end', liens.rachat] : liens.trajet ? ['How fast it pays back against the car', liens.trajet] : undefined} />
+      {details(<>{taxNote} Your employer also saves {gbp(r.employeur)} of its own National Insurance at {pc(P.ni.employeur)}. We assume your pay and the rates stay as they are during the hire.</>)}
+    </>);
+  } else if (mode === 'regles') {
+    const r = M.c2w({ prix, salaire, nation, duree });
+    const f = M.plancher({ salaire, mensuel: r.mensuel, heures, bande, futur });
+    const ok = emploi === 'salarie' && f.ok;
+    champs = [{}, {}, {}, { options: DUREE_OPT }, { options: BANDE_OPT }, { options: [1, 2] }];
+    suppose = `Example for a ${gbp(prix)} bike, £${n0(salaire)} a year over ${n0(heures)} hours a week`;
+    form = grille(<>
+      <Toggle id={`${id}-emploi`} label="You are" value={emploi} onChange={(x) => { t('emploi'); setEmploi(x); }} options={[{ value: 'salarie', label: 'Employed' }, { value: 'indep', label: 'Self-employed' }]} />
+      {champPrix}{champSalaire}
+      <NumberField id={`${id}-heures`} label="Paid hours a week" value={heures} onChange={(x) => { t('heures'); setHeures(x); }} min={1} max={80} decimals={1} />
+      {champDuree}
+      <SelectField id={`${id}-bande`} label="Your age" value={bande} onChange={(x) => { t('bande'); setBande(x as Bande); }} options={BANDE_OPT} />
+    </>);
+    result = (<>
+      <Head label="Can you take this bike through the scheme?" reponse={ok ? 'Yes' : emploi !== 'salarie' ? 'No: employees only' : 'Not at this amount'} ton={ok ? 'favorable' : 'defavorable'} value={`${gbp(r.mensuel)} a month`} verdict />
+      <Rows rows={[
+        ['Pay per hour after the sacrifice', gbp2(f.horaire)],
+        [futur ? 'Minimum wage for your age from 1 April 2027' : 'Minimum wage for your age', gbp2(f.taux)],
+        ['Most you can sacrifice a month', gbp(f.maxMensuel)],
+        ['Over £1,000?', prix > P.c2w.limiteFsma ? 'yes: the employer or provider needs FCA authorisation' : 'no'],
+      ]} />
+      <EtapeSuivante texte={emploi !== 'salarie' ? 'Self-employed people cannot join: the scheme works through PAYE pay. A bike you use for the business is an expense question for your accountant.' : ok ? 'Your employer must offer the scheme to the whole workforce, and at least half of the bike\'s use should be for journeys to work.' : 'Ask for a longer hire or choose a cheaper bike: the monthly amount must leave you at or above the minimum wage.'} lien={liens.c2w ? ['How much it saves you', liens.c2w] : undefined} />
+      {details(<>{src('dftGuide')}; {src('sacrifice')}; minimum wage from {src('taux', 'HMRC rates 2026 to 2027')}. Hourly pay = (salary − sacrifice for a year) ÷ (hours × 52).</>)}
+    </>);
+  } else if (mode === 'rachat') {
+    const m = Number(rachat) || 12;
+    const taux = M.tauxRachat(prix, m);
+    champs = [{}, { options: RACHAT_OPT }];
+    suppose = `Example for a ${gbp(prix)} bike bought at ${m < 24 ? `${m} months` : `${m / 12} years`}`;
+    form = grille(<>{champPrix}{champRachat}</>);
+    result = (<>
+      <Head label="Fee to keep the bike (HMRC value)" value={gbp(prix * taux)} sub={taux ? `${pc(taux)} of the original price, for a bike ${prix < 500 ? 'under £500' : 'of £500 or more'}.` : 'Negligible at this age: HMRC accepts a value close to nothing.'} />
+      <Rows rows={AGES.map((a) => [a < 24 ? `At ${a} months` : `At ${a / 12} years`, gbp(prix * M.tauxRachat(prix, a))] as [string, string])} />
+      <EtapeSuivante texte="Paying less than this value makes the difference taxable as pay. Many providers offer to extend the hire instead, then sell at the lower 4-year value." lien={liens.c2w ? ['Your full cost with the tax saving', liens.c2w] : undefined} />
+      {details(<>{src('eim21667a')}: price including VAT; equipment fitted to the bike counts, a helmet does not.</>)}
+    </>);
+  } else if (mode === 'reste') {
+    const r = M.reste({ prix, duree, mois, salaire, nation });
+    champs = [{}, { options: DUREE_OPT }, {}, {}];
+    suppose = `Example for a ${gbp(prix)} bike, ${mois} months into a ${duree}-month hire`;
+    form = grille(<>
+      {champPrix}{champDuree}
+      <NumberField id={`${id}-mois`} label="Months already paid" value={mois} onChange={(x) => { t('mois'); setMois(x); }} min={0} max={24} />
+      {champSalaire}
+    </>);
+    result = (<>
+      <Head label="Still owed on the hire" value={gbp(r.brut)} sub={`${r.moisRestants} payments of ${gbp(prix / duree)} left.`} />
+      <Rows rows={[
+        ['Bike stolen, deductions carry on from gross pay', `${gbp(r.siPrelevement)} after tax and NI`],
+        ['You leave and pay the rest from net pay', `${gbp(r.brut)}, no tax saving`],
+      ]} />
+      <EtapeSuivante texte="Salary sacrifice payments carry on after a theft, whatever the insurer pays. Read your hire agreement for what happens when you leave: the employer may ask for the unpaid balance." lien={liens.assurance ? ['Insuring the bike during the hire', liens.assurance] : undefined} />
+      {details(<>{src('dftGuide')} (questions 5 and B.5). {taxNote}</>)}
+    </>);
+  } else if (mode === 'budget') {
+    const max = M.prixMax(budget, { salaire, nation, pret, duree });
+    const liste = VELOS.filter((v) => (!categorie || v.categorie === categorie) && v.prix);
+    const dedans = liste.filter((v) => v.prix! <= max).sort((a, b) => b.prix! - a.prix!);
+    champs = [{}, {}, { options: NATION_OPT }, { options: PRET_OPT }];
+    suppose = `Example for £${n0(budget)} you are ready to pay, on a £${n0(salaire)} salary`;
+    form = grille(<>
+      <NumberField id={`${id}-budget`} label="What you are ready to pay, after the saving" unit="£" value={budget} onChange={(x) => { t('budget'); setBudget(x); }} min={100} max={20000} />
+      {champSalaire}{champNation}{champPret}
+    </>);
+    result = (<>
+      <Head label="Bike price that fits through Cycle to Work" value={gbp(max)} sub={`A ${gbp(max)} bike costs you about ${gbp(M.c2w({ prix: max, salaire, nation, pret, duree }).net)} once the tax and NI saving is counted, before any end-of-hire fee.`} />
+      <Rows rows={dedans.length ? dedans.slice(0, 5).map((v) => [v.nom, `${gbp(v.prix!)}, you pay ${gbp(M.c2w({ prix: v.prix!, salaire, nation, pret, duree }).net)}`] as [string, string]) : [['Models on this site within that price', 'none yet: raise the budget']]} />
+      <EtapeSuivante texte="Prices are the makers' list prices on the day we read them; shops can charge less." lien={liens.c2w ? ['Your full cost, fee included', liens.c2w] : undefined} />
+      {details(<>{taxNote} Bike prices: each model's sheet names the maker's page and the date we read it.</>)}
+    </>);
+  } else if (mode === 'eapc' || mode === 'assurance') {
+    const v = M.verifEapc({ watts, mph, pedales: pedales === 'oui', accel, approuve: approuve === 'oui', horsRoute: horsRoute === 'oui', age });
+    const rep = v.statut === 'eapc' ? (v.ageOk ? 'Legal as a normal bicycle' : 'Legal bike, but not for a rider under 14') : v.statut === 'approbation' ? 'Only if the bike is type approved' : 'A motor vehicle, not an e-bike';
+    const ton = v.statut === 'eapc' && v.ageOk ? 'favorable' : v.statut === 'approbation' ? 'attention' : 'defavorable';
+    const ACCEL_OPT = [{ value: 'aucun', label: 'None, it helps only when I pedal' }, { value: 'marche', label: 'Walk or start assist, up to 3.7 mph' }, { value: 'complet', label: 'Throttle that drives it without pedalling' }];
+    champs = mode === 'assurance' ? [{}, {}, { options: ACCEL_OPT }] : [{}, {}, { options: [1, 2] }, { options: ACCEL_OPT }, {}];
+    suppose = `Example for a ${watts} W motor that stops helping at ${mph} mph${accel === 'complet' ? ', with a throttle' : ''}`;
+    form = grille(<>
+      <NumberField id={`${id}-watts`} label="Motor rating on the frame plate" unit="W" value={watts} onChange={(x) => { t('watts'); setWatts(x); }} min={50} max={3000} help="The continuous rated power, not the peak power the advert may quote." />
+      <NumberField id={`${id}-mph`} label="Assist stops at" unit="mph" value={mph} onChange={(x) => { t('mph'); setMph(x); }} min={5} max={50} decimals={1} help="25 km/h = 15.5 mph." />
+      {mode === 'eapc' && <Toggle id={`${id}-pedales`} label="Pedals that can move it" value={pedales} onChange={(x) => { t('pedales'); setPedales(x); }} options={[{ value: 'oui', label: 'Yes' }, { value: 'non', label: 'No' }]} />}
+      <SelectField id={`${id}-accel`} label="Throttle" value={accel} onChange={(x) => { t('accel'); setAccel(x as Accel); }} options={ACCEL_OPT} className="sm:col-span-2" />
+      {accel === 'complet' && <Toggle id={`${id}-approuve`} label="Type approved (paperwork says so)" value={approuve} onChange={(x) => { t('approuve'); setApprouve(x); }} options={[{ value: 'non', label: 'No or not sure' }, { value: 'oui', label: 'Yes' }]} />}
+      {mode === 'eapc' && <Toggle id={`${id}-hr`} label="Has an off-road or unlimited mode" value={horsRoute} onChange={(x) => { t('hr'); setHorsRoute(x); }} options={[{ value: 'non', label: 'No' }, { value: 'oui', label: 'Yes' }]} />}
+      {mode === 'eapc' && <NumberField id={`${id}-age`} label="Age of the rider" value={age} onChange={(x) => { t('age'); setAge(x); }} min={5} max={110} />}
+    </>);
+    const assure = v.statut === 'eapc' ? 'Not required by law; theft and liability cover are your choice' : 'Required, with a licence, registration, tax and a motorcycle helmet';
+    result = (<>
+      <Head label={mode === 'assurance' ? 'Insurance required by law?' : 'What the law says about this bike'} reponse={mode === 'assurance' ? (v.statut === 'eapc' ? 'No' : 'Yes, motor insurance') : rep} ton={ton} value={v.statut === 'eapc' ? 'EAPC' : v.statut === 'approbation' ? 'twist and go' : 'moped or motorcycle'} verdict />
+      <Rows rows={[
+        ['Rules met', v.raisons.length ? `no: ${v.raisons.join('; ')}` : `yes: ${P.eapc.watts} W or less, help stops by ${P.eapc.mph} mph`],
+        ['Insurance', assure],
+        ['Where you can ride', v.statut === 'eapc' ? 'roads, cycle lanes and tracks; never the pavement' : 'roads only, as a motor vehicle'],
+      ]} />
+      <EtapeSuivante texte={v.statut === 'approbation' ? 'Ask the seller for the type approval certificate; without it, an individual approval (MSVA) is the route, in the low powered moped category.' : v.statut === 'moteur' ? 'Ridden on a road without the paperwork, this is driving an uninsured motor vehicle. Restore the 250 W and 15.5 mph limits or register it.' : 'Northern Ireland applies the same 250 W and 15.5 mph rules.'} lien={liens.c2w ? ['Buy it through Cycle to Work', liens.c2w] : undefined} />
+      {details(<>{src('eapcFiche')}; {src('eapcRegles')}; {src('nidirect')}.</>)}
+    </>);
+  } else if (mode === 'trajet') {
+    const r = M.trajet({ distance, jours, mpg, pLitre, parking, whMile, billet, mode: transport ? 'transport' : 'voiture' });
+    const net = M.c2w({ prix, salaire, nation }).net;
+    const mois = r.economie > 0 ? Math.ceil(net / (r.economie / 12)) : 0;
+    champs = transport ? [{}, {}, {}, {}] : [{}, {}, {}, {}, {}];
+    suppose = transport ? `Example for ${distance} miles each way, ${jours} days a week, a £${n0(billet)} weekly ticket` : `Example for ${distance} miles each way, ${jours} days a week, a ${mpg} mpg petrol car`;
+    form = grille(<>
+      <NumberField id={`${id}-dist`} label="Distance to work, one way" unit="miles" value={distance} onChange={(x) => { t('dist'); setDistance(x); }} min={0.5} max={40} decimals={1} />
+      <NumberField id={`${id}-jours`} label="Days a week you would ride" value={jours} onChange={(x) => { t('jours'); setJours(x); }} min={1} max={7} />
+      {transport
+        ? <NumberField id={`${id}-billet`} label="Your weekly ticket or fares" unit="£" value={billet} onChange={(x) => { t('billet'); setBillet(x); }} min={0} max={500} />
+        : <>
+          <NumberField id={`${id}-mpg`} label="Your car's fuel economy" unit="mpg" value={mpg} onChange={(x) => { t('mpg'); setMpg(x); }} min={10} max={100} />
+          <NumberField id={`${id}-litre`} label="Fuel price" unit="p/litre" value={pLitre} onChange={(x) => { t('litre'); setPLitre(x); }} min={50} max={300} decimals={2} help={`UK average petrol, week of ${P.carburant.semaine}: ${P.carburant.essence}p; diesel ${P.carburant.diesel}p.`} />
+          <NumberField id={`${id}-parking`} label="Parking a day" unit="£" value={parking} onChange={(x) => { t('parking'); setParking(x); }} min={0} max={60} decimals={2} />
+        </>}
+      <NumberField id={`${id}-prix`} label="E-bike price" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} help={`Counted at its Cycle to Work cost on a £${n0(salaire)} salary: ${gbp(net)}.`} />
+    </>);
+    result = (<>
+      <Head label="Saved a year by riding instead" value={gbp(r.economie)} sub={`${n0(r.miles)} miles a year over ${n0(M.SEMAINES)} working weeks. ${mois ? `The bike pays for itself in about ${mois} months.` : 'At these figures the bike does not pay for itself on running costs alone.'}`} />
+      <Rows rows={[
+        [transport ? 'Tickets a year' : 'Car fuel and parking a year', gbp(transport ? r.transport : r.voiture)],
+        ['E-bike electricity a year', gbp(r.velo)],
+        ['Bike through Cycle to Work', gbp(net)],
+      ]} />
+      <EtapeSuivante texte="Insurance, servicing and the car costs you keep (tax, MOT, insurance) are not in this sum: add what applies to you." lien={liens.c2w ? ['Your Cycle to Work cost in detail', liens.c2w] : undefined} />
+      {details(<>Fuel: {src('carburant')}. Electricity: {src('ofgem', `Ofgem price cap, ${P.energie.periode}`)} ({pence(P.energie.elec)}/kWh). E-bike use: {n0(whMile)} Wh a mile, the median the makers' own range claims imply (see the method). Working weeks: 52 less 5.6 weeks of statutory holiday.</>)}
+    </>);
+  } else if (mode === 'charge') {
+    const c = M.coutCharge(wh, elecP);
+    champs = [{}, {}, {}];
+    suppose = `Example for a ${n0(wh)} Wh battery charged ${charges} times a week`;
+    form = grille(<>
+      <NumberField id={`${id}-wh`} label="Battery size" unit="Wh" value={wh} onChange={(x) => { t('wh'); setWh(x); }} min={100} max={2000} help="On the battery label: volts × amp-hours = Wh (36 V × 14 Ah ≈ 500 Wh)." />
+      <NumberField id={`${id}-charges`} label="Full charges a week" value={charges} onChange={(x) => { t('charges'); setCharges(x); }} min={0} max={14} decimals={1} />
+      <NumberField id={`${id}-elec`} label="Your electricity price" unit="p/kWh" value={elecP} onChange={(x) => { t('elec'); setElecP(x); }} min={1} max={100} decimals={2} help={`Price cap, ${P.energie.periode}: ${pence(P.energie.elec)}.`} />
+    </>);
+    result = (<>
+      <Head label="One full charge" value={`${pence(c)}`} sub={`${gbp(c * charges * 52 / 100)} a year at ${charges} charges a week.`} />
+      <Rows rows={[['A month', gbp(c * charges * 52 / 12 / 100)], ['A year', gbp(c * charges * 52 / 100)], ['Per mile, at the makers\' median use', `${pence(WH_MILE / 1000 * elecP)}`]]} />
+      <EtapeSuivante texte="The charger loses a little energy as heat, so the meter reads slightly more than the battery size." lien={liens.trajet ? ['Against the car on your commute', liens.trajet] : undefined} />
+      {details(<>{src('ofgem')}.</>)}
+    </>);
+  } else {
+    const miles = whMile > 0 ? wh / whMile : 0;
+    champs = [{}, {}];
+    suppose = `Example for a ${n0(wh)} Wh battery at ${n0(whMile)} Wh a mile`;
+    form = grille(<>
+      <NumberField id={`${id}-wh`} label="Battery size" unit="Wh" value={wh} onChange={(x) => { t('wh'); setWh(x); }} min={100} max={2000} />
+      <NumberField id={`${id}-whm`} label="Energy used a mile" unit="Wh" value={whMile} onChange={(x) => { t('whm'); setWhMile(x); }} min={3} max={60} decimals={1} help={`${n0(WH_MILE)} Wh is the median the makers' best-case claims imply; hills, cold, wind and high assist use more.`} />
+    </>);
+    result = (<>
+      <Head label="Range on one charge" value={`${n0(miles)} miles`} sub={`Your commute of ${distance} miles each way: about ${Math.max(0, Math.floor(miles / (distance * 2)))} return trips a charge.`} />
+      <Rows rows={[10, 15, 20, 25].map((w) => [`At ${w} Wh a mile`, `${n0(wh / w)} miles`] as [string, string])} />
+      <EtapeSuivante texte="Lithium-ion batteries lose capacity with age and in the cold: plan on less range in winter." lien={liens.charge ? ['What a charge costs', liens.charge] : undefined} />
+      {details(<>Makers' range claims: each model sheet links to the maker's page.</>)}
+    </>);
+  }
+  return <Shell id={id} lang="en" form={form} result={result} after={sources !== null ? blocSources(sources) : null} exemple={{ touched, suppose, champs }} empile={empile} />;
+}

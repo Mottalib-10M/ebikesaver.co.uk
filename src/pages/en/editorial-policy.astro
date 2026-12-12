@@ -1,0 +1,27 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+const lang = 'en';
+---
+<PageLayout title={`Editorial policy – ${SITE_NAMES[lang]}`} description="Where the tax rates, scheme rules and bike figures on E-Bike Saver come from, which sources we refuse, how assumptions are labelled, how often we reread them and how errors are fixed." lang={lang} noindex={true} breadcrumbs={[{ label: 'Editorial policy' }]} showAuthor={false}>
+  <header slot="bandeau" class="pb-6"><h1 class="text-[1.75rem] font-bold max-sm:leading-tight sm:text-3xl md:text-4xl">Editorial policy and corrections</h1></header>
+  <div class="prose prose-slate max-w-none">
+    <p>A saving shown too high makes a dear bike look affordable; a fee left out turns a good deal into a surprise at the end of the hire. Here is how we keep each figure honest.</p>
+    <h2>Responsibility</h2><p>{AUTHOR_NAME} answers for every figure shown here. A figure that does not match its source can be reported to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+    <h2>What counts as a source</h2>
+    <ul>
+      <li>Rates and rules read on GOV.UK, HMRC, the Department for Transport, nidirect, Ofgem and the Department for Energy Security and Net Zero.</li>
+      <li>For a bike: the maker's own UK page, with the date we read it. Reviews, shops and forums are never a source for a specification.</li>
+      <li>Safety advice from a public fire service, named.</li>
+    </ul>
+    <p>A figure we could not read is left out rather than guessed. Our own assumptions (the pay stays the same during the hire, 46.4 working weeks, the energy a mile implied by makers' claims) are labelled and listed on the method page.</p>
+    <h2>Photos</h2><p>Bike photos are used only under free licences (Creative Commons BY, BY-SA or CC0), each credited under the photo with its author, licence and source. We look at each photo to check it shows the model named; when it shows another version of the same generation, the caption says so.</p>
+    <h2>Brands</h2><p>No brand, shop or provider has paid to appear. A model appears because people search for it and we could check its figures and show a free photo.</p>
+    <h2>Checks before publication</h2><p>Tax, National Insurance, student loan, end-of-hire value and the EAPC rules are tests; an update that breaks them is blocked.</p>
+    <h2>Update schedule</h2><p>Tax rates each April and at each Budget; the Scottish bands when the Scottish Budget is published; the price cap each quarter; fuel prices monthly; makers' prices when we reread their pages. The read date is shown next to every source.</p>
+    <h2>Handling errors</h2>
+    <ol><li>Check the figure against the source page.</li><li>Fix the data file, rebuild, add a test if the error could come back.</li><li>New read date on the pages concerned.</li></ol>
+    <p>See also the <a href={route('method', lang)}>method</a>. Version: {LAST_UPDATED}.</p>
+  </div>
+</PageLayout>

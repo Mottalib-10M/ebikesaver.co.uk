@@ -1,0 +1,61 @@
+---
+/** Home (pillar, RECETTE §5): Cycle to Work calculator first, then the models in photos, the quotable block and the text (content/accueil.ts). */
+import PageLayout from '../layouts/PageLayout.astro';
+import Outil from './ps/Outil.astro';
+import Clamp from './Clamp.astro';
+import { HOME } from '../content/accueil';
+import { route, ROUTES, type Locale } from '../i18n/routes';
+import { navCategories } from '../i18n/nav';
+import { helpers, SOURCES } from '../lib/helpers';
+import { PAGES } from '../lib/guides';
+import { velo, CATEGORIE_NOM } from '../lib/velos';
+import { c2w } from '../lib/engine/velo';
+import { P } from '../lib/engine/params';
+import { AUTHOR_NAME } from '../data/site-config';
+import { faqSchema, organizationSchema, websiteSchema, webPageSchema, webApplicationSchema } from '../lib/seo';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const x = HOME;
+const H = helpers(lang);
+const path = route('home', lang);
+const resume = x.resume(H);
+const faqs = x.faqs(H);
+const sources = Object.keys(SOURCES).map((k) => ({ name: SOURCES[k].label, url: SOURCES[k].url }));
+const jsonLd = [websiteSchema(lang), organizationSchema(lang), webPageSchema({ name: x.h1, description: x.description, path, lang }), webApplicationSchema({ name: x.h1, description: x.description, path, lang }), faqSchema(faqs, lang)];
+// Models with a sheet, in photos (demande de l'éditeur du 2026-12-12) : each card links to its sheet.
+const fiches = PAGES.filter((p) => p.velo && ROUTES.some((r) => r.id === p.id)).map((p) => ({ href: route(p.id, lang), v: velo(p.velo!) }));
+const EX = P.exemple.valeurs;
+---
+<PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources} fondTitre="How the saving is worked out, the rules and the tables">
+  <Fragment slot="bandeau">
+    <header class="mb-4">
+      <h1 class="text-[1.75rem] font-bold max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
+      <p class="mt-2 text-base sm:text-lg" set:html={x.intro(H)} />
+    </header>
+    <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id="outil-accueil" opts={{ mode: 'c2w' }} methodHref={route('method', lang)} /></div>
+  </Fragment>
+  <p class="mt-2 text-base font-medium text-navy-900">Free and independent: we sell no bikes, run no scheme and ask for no name, email or phone number.</p>
+  {fiches.length > 0 && (
+    <section data-chrome data-modeles class="mt-8">
+      <h2 class="text-2xl font-bold text-navy-900">E-bikes people in the UK look for, and what they cost through Cycle to Work</h2>
+      <p class="mt-2 text-sm text-navy-700">Maker's price, then what it costs on a £{EX.salaire.toLocaleString('en-GB')} salary in England over 12 months, before any end-of-hire fee. Tap a bike for its sheet and your own figure.</p>
+      <ul class="mt-4 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        {fiches.map(({ href, v }) => (
+          <li class="m-0 flex"><a href={href} class="flex w-full flex-col rounded-lg border border-navy-200 bg-white p-3 no-underline hover:border-accent-500">
+            <img src={`/photos/${v.photo.file}`} width={v.photo.width} height={v.photo.height} alt={v.photo.alt} loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded object-contain bg-white" />
+            <span class="mt-2 font-semibold text-navy-900">{v.brand} {v.model}</span>
+            <span class="text-xs text-navy-700">{CATEGORIE_NOM[v.category]}{v.batteryWh ? ` · ${v.batteryWh} Wh` : ''}{v.weightKg ? ` · ${v.weightKg} kg` : ''}</span>
+            {v.priceGBP && <span class="mt-1 text-sm text-navy-900"><span class="tabular-nums">£{v.priceGBP.toLocaleString('en-GB')}</span> · you pay about <strong class="tabular-nums">£{Math.round(c2w({ prix: v.priceGBP, salaire: EX.salaire }).net).toLocaleString('en-GB')}</strong></span>}
+          </a></li>
+        ))}
+      </ul>
+      <p class="mt-2 text-xs text-navy-700">Photos under free licences, credited on each sheet.</p>
+    </section>
+  )}
+  <Clamp text={resume} lang={lang} id="clamp-home" sentences={1} class="mt-6" />
+  <p class="mt-3 text-sm text-navy-800">Site published by <a href={route('about', lang)} class="underline">{AUTHOR_NAME}</a>, with no link to any bike shop, maker or Cycle to Work provider.</p>
+  <nav class="mt-6 rounded-lg border border-navy-200 p-4" aria-label="Pages by topic">
+    {navCategories(lang, false).map((c) => <p class="mt-1 text-sm text-navy-800"><span class="font-semibold text-navy-900">{c.label}:</span> {c.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href} class="text-accent-700 underline">{l.label}</a></>)}</p>)}
+  </nav>
+  <Fragment slot="fond" set:html={x.body(H)} />
+</PageLayout>

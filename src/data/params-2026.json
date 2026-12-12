@@ -1,0 +1,281 @@
+{
+ "_lisezmoi": "Every legal figure of the site lives here, never in the code (RECETTE §4). Each value was read on the official source named in `sources` on the date shown. Tax year 2026 to 2027 (6 April 2026 to 5 April 2027).",
+ "year": 2026,
+ "taxYear": "2026 to 2027",
+ "retrieved_at": "2026-12-12",
+ "valid_from": "2026-04-06",
+ "valid_to": "2027-04-05",
+ "impot": {
+  "pa": 12570,
+  "taperDebut": 100000,
+  "ruk": [
+   [
+    37700,
+    0.2
+   ],
+   [
+    125140,
+    0.4
+   ],
+   [
+    null,
+    0.45
+   ]
+  ],
+  "ecosse": [
+   [
+    3967,
+    0.19
+   ],
+   [
+    16956,
+    0.2
+   ],
+   [
+    31092,
+    0.21
+   ],
+   [
+    62430,
+    0.42
+   ],
+   [
+    125140,
+    0.45
+   ],
+   [
+    null,
+    0.48
+   ]
+  ],
+  "_note": "Bands are on taxable income, after the Personal Allowance (rates and thresholds for employers 2026 to 2027). The Personal Allowance falls by £1 for every £2 of income over £100,000."
+ },
+ "ni": {
+  "pt": 12570,
+  "uel": 50270,
+  "taux": 0.08,
+  "tauxHaut": 0.02,
+  "employeur": 0.15,
+  "st": 5000
+ },
+ "pretEtudiant": {
+  "plan1": {
+   "seuil": 26900,
+   "taux": 0.09,
+   "nom": "Plan 1"
+  },
+  "plan2": {
+   "seuil": 29385,
+   "taux": 0.09,
+   "nom": "Plan 2"
+  },
+  "plan4": {
+   "seuil": 33795,
+   "taux": 0.09,
+   "nom": "Plan 4 (Scotland)"
+  },
+  "plan5": {
+   "seuil": 25000,
+   "taux": 0.09,
+   "nom": "Plan 5"
+  },
+  "pg": {
+   "seuil": 21000,
+   "taux": 0.06,
+   "nom": "Postgraduate loan"
+  }
+ },
+ "smic": {
+  "depuis": "2026-04-01",
+  "a21": 12.71,
+  "a18": 10.85,
+  "a16": 8.0,
+  "apprenti": 8.0,
+  "prochain": {
+   "depuis": "2027-04-01",
+   "a21": 13.21,
+   "a18": 11.27,
+   "a16": 8.31,
+   "apprenti": 8.31
+  }
+ },
+ "c2w": {
+  "limiteFsma": 1000,
+  "guideMaj": "2019-06-13",
+  "guideExemple": {
+   "base": 0.32,
+   "baseNi": 0.12,
+   "haut": 0.42,
+   "hautNi": 0.02,
+   "employeur": 0.138
+  },
+  "trajetsQualifiants": 0.5,
+  "dureeHabituelle": [
+   12,
+   18
+  ],
+  "rachat": {
+   "_note": "HMRC EIM21667a, acceptable value at the end of the hire, % of the original price including VAT. 0 = negligible.",
+   "ages": [
+    12,
+    18,
+    24,
+    36,
+    48,
+    60,
+    72
+   ],
+   "moins500": [
+    0.18,
+    0.16,
+    0.13,
+    0.08,
+    0.03,
+    0,
+    0
+   ],
+   "plus500": [
+    0.25,
+    0.21,
+    0.17,
+    0.12,
+    0.07,
+    0.02,
+    0
+   ]
+  }
+ },
+ "eapc": {
+  "watts": 250,
+  "mph": 15.5,
+  "kmh": 25,
+  "age": 14,
+  "aideMarche": 3.7,
+  "throttleDepuis": "2016-01-01"
+ },
+ "energie": {
+  "elec": 32.69,
+  "periode": "1 January to 31 March 2027",
+  "elecAvant": 26.32,
+  "periodeAvant": "1 October to 31 December 2026",
+  "_note": "Ofgem price cap, GB average, Direct Debit, pence per kWh. No VAT on electricity from 1 October 2026 to 30 June 2027 (Ofgem)."
+ },
+ "carburant": {
+  "essence": 153.62,
+  "diesel": 187.44,
+  "semaine": "7 December 2026",
+  "litresGallon": 4.54609
+ },
+ "amap": {
+  "voiture": 55,
+  "voitureApres": 25,
+  "moto": 24,
+  "velo": 20
+ },
+ "gel": {
+  "jusqua": "2031-04-05",
+  "publie": "2025-11-26"
+ },
+ "exemple": {
+  "description": {
+   "en": "an employee in England earning £32,000 a year, no student loan, a £2,000 e-bike on a 12-month hire, commuting 5 miles each way four days a week"
+  },
+  "valeurs": {
+   "salaire": 32000,
+   "nation": "ruk",
+   "pret": "aucun",
+   "prix": 2000,
+   "duree": 12,
+   "distance": 5,
+   "jours": 4,
+   "mpg": 45,
+   "heures": 37.5
+  }
+ },
+ "sources": {
+  "dftGuide": {
+   "url": "https://www.gov.uk/government/publications/cycle-to-work-scheme-implementation-guidance",
+   "label": "Department for Transport, Cycle to Work scheme guidance for employers",
+   "published": "2019-06-13",
+   "retrieved": "2026-12-12"
+  },
+  "eim21667a": {
+   "url": "https://www.gov.uk/hmrc-internal-manuals/employment-income-manual/eim21667a",
+   "label": "HMRC Employment Income Manual EIM21667a, valuing cycles at the end of the hire",
+   "published": "2026-12-07",
+   "retrieved": "2026-12-12"
+  },
+  "taux": {
+   "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+   "label": "HMRC, Rates and thresholds for employers 2026 to 2027 (income tax, National Insurance, student loans, minimum wage, mileage)",
+   "published": "2026-12-01",
+   "retrieved": "2026-12-12"
+  },
+  "smic2027": {
+   "url": "https://www.gov.uk/government/publications/minimum-wage-rates-for-2027",
+   "label": "GOV.UK, Minimum wage rates for 2027",
+   "published": "2026-10-28",
+   "retrieved": "2026-12-12"
+  },
+  "gel": {
+   "url": "https://www.gov.uk/government/publications/maintaining-income-tax-and-equivalent-national-insurance-contributions-thresholds-until-5-april-2031",
+   "label": "HM Treasury and HMRC, Maintaining income tax and National Insurance thresholds until 5 April 2031",
+   "published": "2025-11-26",
+   "retrieved": "2026-12-12"
+  },
+  "eapcFiche": {
+   "url": "https://www.gov.uk/government/publications/electrically-assisted-pedal-cycles-eapcs/electrically-assisted-pedal-cycles-eapcs-in-great-britain-information-sheet",
+   "label": "Department for Transport, Electrically assisted pedal cycles (EAPCs) in Great Britain: information sheet",
+   "published": "2024-12-10",
+   "retrieved": "2026-12-12"
+  },
+  "eapcRegles": {
+   "url": "https://www.gov.uk/electric-bike-rules",
+   "label": "GOV.UK, Riding an electric bike: the rules",
+   "published": null,
+   "retrieved": "2026-12-12"
+  },
+  "nidirect": {
+   "url": "https://www.nidirect.gov.uk/articles/electric-bikes-electrically-assisted-pedal-cycles",
+   "label": "nidirect, Electric bikes (electrically assisted pedal cycles), Northern Ireland",
+   "published": null,
+   "retrieved": "2026-12-12"
+  },
+  "ofgem": {
+   "url": "https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges",
+   "label": "Ofgem, Energy price cap unit rates and standing charges",
+   "published": null,
+   "retrieved": "2026-12-12"
+  },
+  "carburant": {
+   "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+   "label": "Department for Energy Security and Net Zero, Weekly road fuel prices",
+   "published": "2026-12-08",
+   "retrieved": "2026-12-12"
+  },
+  "indep": {
+   "url": "https://www.gov.uk/expenses-if-youre-self-employed",
+   "label": "GOV.UK, Expenses if you're self-employed",
+   "published": null,
+   "retrieved": "2026-12-12"
+  },
+  "sacrifice": {
+   "url": "https://www.gov.uk/guidance/salary-sacrifice-and-the-effects-on-paye",
+   "label": "HMRC, Salary sacrifice and the effects on PAYE",
+   "published": "2026-04-06",
+   "retrieved": "2026-12-12"
+  },
+  "conges": {
+   "url": "https://www.gov.uk/holiday-entitlement-rights",
+   "label": "GOV.UK, Holiday entitlement: 5.6 weeks of paid holiday a year",
+   "published": null,
+   "retrieved": "2026-12-12"
+  },
+  "lfb": {
+   "url": "https://www.london-fire.gov.uk/safety/e-bikes-and-e-scooters/how-to-charge-e-bikes-and-e-scooters-safely/",
+   "label": "London Fire Brigade, How to charge e-bikes and e-scooters safely",
+   "published": null,
+   "retrieved": "2026-12-12"
+  }
+ }
+}

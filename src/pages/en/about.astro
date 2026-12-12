@@ -1,0 +1,24 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, AUTHOR_ROLE } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { personSchema, organizationSchema, breadcrumbSchema, profilePageSchema } from '../../lib/seo';
+import { displayDate } from '../../lib/format';
+import { P } from '../../lib/engine/params';
+const lang = 'en';
+---
+<PageLayout title="E-Bike Saver: who publishes it, and from which sources" description="Who publishes E-Bike Saver, why an independent Cycle to Work and e-bike calculator for the UK exists, the official sources it reads and how to write to us." lang={lang} jsonLd={[personSchema(lang), organizationSchema(lang), profilePageSchema({ path: route('about', lang), lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'About', path: route('about', lang) }])]} breadcrumbs={[{ label: 'About' }]}>
+  <header slot="bandeau" class="pb-6"><h1 class="text-[1.75rem] font-bold max-sm:leading-tight sm:text-3xl md:text-4xl">About E-Bike Saver</h1></header>
+  <div class="prose prose-slate max-w-none">
+    <div class="not-prose mb-6"><p class="text-lg font-semibold text-navy-900">{AUTHOR_NAME}</p><p class="text-navy-700">{AUTHOR_ROLE[lang]}</p></div>
+    <p>E-Bike Saver is published by Radif Partners. It answers the questions an employee asks before signing a Cycle to Work agreement for an e-bike: what will this bike really cost me after tax, what do I pay to keep it, is the bike legal on the road, and does it pay back against the car?</p>
+    <h2>Why this site exists</h2>
+    <p>The figure most pages give, a saving of 32% for a basic rate taxpayer, comes from a government example written when employee National Insurance was 12%. Scheme providers and bike shops repeat it, and few say what keeping the bike at the end costs. We start from the rates of the current tax year, Scotland's own bands, student loans, the minimum wage floor and HMRC's end-of-hire values, and show every source with the date we read it. No form, no account, no shop.</p>
+    <h2>Where the figures come from</h2>
+    <p>{Object.keys(P.sources).length} official sources read on {displayDate(P.retrieved_at, 'en-GB')}: HMRC's rates for employers, the Department for Transport guidance, HMRC's Employment Income Manual, the EAPC information sheet, Ofgem and the weekly fuel prices. Bike figures come from each maker's own UK page, with the date we read it. The <a href={route('method', lang)}>method page</a> says which steps are our own assumptions.</p>
+    <h2>What we are not</h2>
+    <p>Radif Partners is not a bike shop, a Cycle to Work provider, a manufacturer, an employer or a government body. We sell nothing, run no scheme, take no commission and pass on no contact details. An estimate is not your payslip: only your employer and the hire agreement bind anyone.</p>
+    <h2>Funding and data</h2><p>Nothing here is paid for or needs an account. The calculators work on your device; your salary is never sent anywhere. If adverts are ever added, none will sit above a calculator.</p>
+    <h2>Write to us</h2><p>A rate that has changed or a figure that looks wrong? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with the page. How we check sources is in the <a href={route('editorial', lang)}>editorial policy</a>; who answers for the site, in the <a href={route('terms', lang)}>legal notice</a>.</p>
+  </div>
+</PageLayout>

@@ -1,0 +1,24 @@
+---
+/** Embeddable page (iframe): the calculator without navigation. noindex, not in the sitemap (astro.config). */
+import '../../styles/global.css';
+import VeloTool from '../../components/ps/VeloTool';
+import { SITE_URL } from '../../data/site-config';
+import { P } from '../../lib/engine/params';
+import { displayDate } from '../../lib/format';
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cycle to Work e-bike calculator – widget</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={`${SITE_URL}/en/`} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  </head>
+  <body class="bg-white p-2 text-navy-900">
+    <VeloTool client:load id="embed" mode="c2w" />
+    <p class="mt-2 text-center text-xs text-navy-700"><a href={`${SITE_URL}/en/`} target="_blank" rel="noopener" class="underline">E-Bike Saver</a> · independent, not a scheme provider · rates read on {displayDate(P.retrieved_at, 'en-GB')}</p>
+    <p class="mt-1 text-center text-xs text-navy-700">Site photos: Wikimedia Commons, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license nofollow noopener" class="underline">CC BY 4.0</a> and CC BY-SA 4.0, adapted by Radif Partners.</p>
+  </body>
+</html>
