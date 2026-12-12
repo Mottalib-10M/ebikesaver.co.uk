@@ -1,0 +1,19 @@
+--sans-statique : aucun statique vert relevé sur ce code exact, relancé
+1/3 check:statique → /Users/mottalib/Documents/GitHub/a-publier/Mottalib-10M/ebikesaver.co.uk/reports/logs/ebikesaver.co.uk-statique-2026-12-12T12-01-15.log
+verrou Playwright occupé (/Users/mottalib/Documents/GitHub/.playwright.lock) : en file d'attente, au plus 14400 s ; la commande partira seule
+verrou Playwright : toujours en attente (5 min)
+verrou Playwright : toujours en attente (10 min)
+verrou Playwright : toujours en attente (15 min)
+verrou Playwright : toujours en attente (20 min)
+verrou Playwright : toujours en attente (25 min)
+verrou Playwright pris : départ
+2/3 check:navigateur (sous verrou) → /Users/mottalib/Documents/GitHub/a-publier/Mottalib-10M/ebikesaver.co.uk/reports/logs/ebikesaver.co.uk-navigateur-2026-12-12T12-28-01.log
+port libre : 50570
+3/3 captures → /Users/mottalib/Documents/GitHub/a-publier/Mottalib-10M/ebikesaver.co.uk/reports/logs/ebikesaver.co.uk-captures-2026-12-12T12-28-01.log
+captures : / → /en/, déjà capturée : ignorée
+découpe : pages coupées au plafond : 01-accueil-replis, 03-en-tern-gsd-s10, 03-en-tern-gsd-s10-replis, 04-en-cycle-to-work-ownership-fee-replis, 05-en-folding-electric-bike-replis, 06-en-36000-2200, 06-en-36000-2200-replis, 07-en-cycle-to-work-scotland-33000-1600-replis, 08-en-electric-bike-laws-uk-350-replis
+découpe : 80 image(s), 0 vide(s) retirée(s)
+découpe : 3 lot(s) de testeur écrits (lot-testeur-K.txt : son cas + accueil + menu + 3 page(s), le reste en référence)
+captures : 18 écran(s) de départ dans /Users/mottalib/Documents/GitHub/a-publier/Mottalib-10M/ebikesaver.co.uk/reports/test-naif-2026-12-12/tour4/captures · en-GB Europe/London · erreurs JS : 0
+Consignes : D=$(mktemp -d) ; $D/consigne-ebikesaver.co.uk-testeur-K.txt ; python3 /Users/mottalib/Documents/GitHub/_trame/test-naif/check-consigne.py $D/consigne-ebikesaver.co.uk-testeur-K.txt --site=ebikesaver.co.uk
+EXIT 0
