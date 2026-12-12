@@ -219,3 +219,5 @@ nav[data-profils] li > a { flex: 1 1 auto; height: 100%; }
   nav[data-profils] > p { margin-bottom:.25rem !important; }
   nav[data-profils] ul { gap:.375rem; }
 }
+/* Cartes des modèles de l’accueil : pas de soulignement sur toute la carte (captures du 2026-12-12). */
+main [data-modeles] li > a, main [data-modeles] li > a * { text-decoration:none !important; }
