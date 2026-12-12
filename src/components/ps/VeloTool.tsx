@@ -93,7 +93,7 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
   }, []);
   useEffect(() => { if (['c2w', 'regles', 'rachat', 'reste', 'budget'].includes(mode)) updateURL({ salaire, prix, nation }); }, [salaire, prix, nation]);
 
-  const champPrix = prixFixe ? null : <NumberField id={`${id}-prix`} label="Price of the bike and kit" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} help="Bike plus lock, lights and helmet, VAT included." />;
+  const champPrix = prixFixe ? null : <NumberField id={`${id}-prix`} label="Bike and kit, VAT included" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} />;
   const champSalaire = <NumberField id={`${id}-salaire`} label="Your yearly salary before tax" unit="£" value={salaire} onChange={(x) => { t('salaire'); setSalaire(x); }} min={0} max={500000} />;
   const champNation = <SelectField id={`${id}-nation`} label="You pay income tax in" value={nation} onChange={(x) => { t('nation'); setNation(x as Nation); }} options={NATION_OPT} />;
   const champPret = <SelectField id={`${id}-pret`} label="Student loan" value={pret} onChange={(x) => { t('pret'); setPret(x as Pret); }} options={PRET_OPT} />;
