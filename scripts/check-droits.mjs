@@ -174,7 +174,8 @@ const LICENCES = {
   'CC BY': {
     cite: (t, h) => /\bCC[ -]BY\b|Creative Commons Attribution/i.test(t) || /href="[^"]*creativecommons\.org\/licenses\/by\//i.test(h),
     phrase: (ft) => /\bCC[ -]BY\b|Creative Commons/i.test(ft),
-    lien: (fh) => /href="[^"]*creativecommons\.org\/licenses\/by\//i.test(fh),
+    // CC BY-SA cité : le lien juste est by-sa/ (faux positif relevé sur ebikesaver.co.uk le 2026-12-12, à reporter dans _trame).
+    lien: (fh) => /href="[^"]*creativecommons\.org\/licenses\/by(-sa)?\//i.test(fh),
     attendu: 'producteur + jeu de données + « CC BY x.y » avec lien creativecommons.org/licenses/by/… + « adapté / calculs Radif Partners »',
   },
   INE: {

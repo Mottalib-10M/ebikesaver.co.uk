@@ -129,7 +129,7 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
       </details>
     </>);
     result = (<>
-      <Head label={Number(rachat) ? 'What the bike really costs you, fee included' : 'What the bike really costs you'} value={gbp(r.final)} sub={`${gbp(prix)} taken from your gross pay (${gbp(r.mensuel)} a month for ${duree} months) saves ${gbp(r.economie)}: ${pc(marginal)} of the price.`} />
+      <Head label={Number(rachat) ? 'What the bike really costs you if you keep it, fee included' : 'What the hire really costs you if you hand the bike back'} value={gbp(r.final)} sub={`${gbp(r.mensuel)} a month off gross pay = ${gbp(r.netMensuel)} less take-home pay, once tax and NI are saved. Saving: ${pc(marginal)}.`} />
       {nation === 'ecosse' && (() => { const e = M.c2w({ prix, salaire, pret, pg: pg === 'oui', duree, rachatMois: Number(rachat) }).final; const d = Math.round(e - r.final); return <p data-nation className="mt-2 text-sm font-medium text-navy-900">In England, Wales or Northern Ireland the same bike would cost you {gbp(e)}: {d > 0 ? `Scotland saves you ${gbp(d)} more.` : d < 0 ? `Scotland costs you ${gbp(-d)} more.` : 'no difference at your salary.'}</p>; })()}
       <Rows rows={[
         ['Price of bike and kit', gbp(prix)],
@@ -228,7 +228,7 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     champs = mode === 'assurance' ? [{}, {}, { options: ACCEL_OPT }] : [{}, {}, { options: [1, 2] }, { options: ACCEL_OPT }, {}];
     suppose = `Example for a ${watts} W motor that stops helping at ${mph} mph${accel === 'complet' ? ', with a throttle' : ''}`;
     form = grille(<>
-      <NumberField id={`${id}-watts`} label="Motor power, from the plate or the advert" unit="W" value={watts} onChange={(x) => { t('watts'); setWatts(x); }} min={50} max={3000} help="If the advert says 250 W, that is usually the legal figure. If it says 500 W or more, ask the seller for the continuous power: the limit is 250 W." />
+      <NumberField id={`${id}-watts`} label="Motor power, from the plate or the advert" unit="W" value={watts} onChange={(x) => { t('watts'); setWatts(x); }} min={50} max={3000} help="The limit is 250 W continuous. If the advert says more than 250 W, it may be the peak power: ask the seller what the plate says." />
       <NumberField id={`${id}-mph`} label="Assist stops at" unit="mph" value={mph} onChange={(x) => { t('mph'); setMph(x); }} min={5} max={50} decimals={1} help="The legal limit is 15.5 mph (25 km/h)." />
       {mode === 'eapc' && <Toggle id={`${id}-pedales`} label="Can it be pedalled like a normal bike?" value={pedales} onChange={(x) => { t('pedales'); setPedales(x); }} options={[{ value: 'oui', label: 'Yes' }, { value: 'non', label: 'No' }]} />}
       <SelectField id={`${id}-accel`} label="Throttle" value={accel} onChange={(x) => { t('accel'); setAccel(x as Accel); }} options={ACCEL_OPT} className="sm:col-span-2" />
@@ -240,6 +240,7 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     result = (<>
       <Head label={mode === 'assurance' ? 'Insurance required by law?' : 'What the law says about this bike'} reponse={mode === 'assurance' ? (v.statut === 'eapc' ? 'No' : 'Yes, motor insurance') : rep} ton={ton} value={v.statut === 'eapc' ? 'an electrically assisted pedal cycle (EAPC)' : v.statut === 'approbation' ? 'twist and go, needs approval' : 'moped or motorcycle'} verdict />
       <Rows rows={[
+        ...(watts > P.eapc.watts && watts < 500 && !(mph > P.eapc.mph) && accel !== 'complet' ? [['If the advert gives peak power', `adverts often quote peak power: if the plate says ${P.eapc.watts} W continuous, this bike can still be a legal e-bike. Check the plate or ask the seller.`] as [string, string]] : []),
         ['Rules met', v.raisons.length ? `no: ${v.raisons.join('; ')}` : `yes: ${P.eapc.watts} W or less, help stops by ${P.eapc.mph} mph`],
         ['Insurance', assure],
         ...(mode === 'eapc' ? [[`Rider aged ${age}`, v.ageOk ? `fine: ${P.eapc.age} or over` : `too young: ${P.eapc.age} or over only`] as [string, string]] : []),

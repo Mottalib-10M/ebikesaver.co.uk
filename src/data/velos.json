@@ -37,7 +37,7 @@
   "slug": "tern-gsd-s10",
   "brand": "Tern",
   "model": "GSD S10",
-  "version": "GSD S10, third generation",
+  "version": "GSD S10, third generation (photo: a GSD of the same generation, version not readable)",
   "category": "cargo",
   "priceGBP": 5900,
   "priceNote": "Gen 3",
@@ -58,12 +58,12 @@
   "photo": {
    "file": "tern-gsd-s10.jpg",
    "width": 1000,
-   "height": 626,
-   "alt": "Light-blue Tern GSD S10 longtail cargo e-bike with a long black rear rack, side view, on a dark display stand at Eurobike 2025",
-   "author": "TaipeiCyclist",
-   "licence": "CC BY 4.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-   "source": "https://commons.wikimedia.org/wiki/File:GSD_S10_at_Eurobike_2025.png",
+   "height": 571,
+   "alt": "White Tern GSD longtail cargo e-bike, third generation, with rear seat pads, side bags and a front basket, side view, outdoors at VELO Berlin 2025 (cropped)",
+   "author": "Matti Blume",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:VELO_2025,_Berlin_%28P1047182%29.jpg",
    "year": "2025"
   }
  },
