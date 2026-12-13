@@ -57,7 +57,7 @@ export const DUELS: PageDef[] = [
 <h2>Parking them</h2>
 <p>The GSD stands upright on its tail, a Tern habit, and its handlebar folds down: in a shared hallway that can decide everything. The Boost needs its full length on the floor.</p>
 <h2>The hire, at either price</h2>
-<p>At the list price, both call for an employer whose provider is authorised by the FCA, and for a hire of more than a year on an average salary. At £3,699 the Boost fits a twelve-month hire for someone on ${h.gbp(32000)}. Use the ${h.a('cycle-to-work-calculator', 'calculator')} with the price on your quote. More longtails and boxes: ${h.a('cargo-bike', 'cargo bikes')}. Sheet: ${h.a('tern-gsd-s10', 'Tern GSD S10')}.</p>`,
+<p>At the list price, both take close to ${h.gbp(500)} a month from gross pay over a year, which many people spread over eighteen months; at £3,699 the Boost takes ${h.gbp(3699 / 12)}. Above £1,000, the employer needs a provider authorised by the FCA. Use the ${h.a('cycle-to-work-calculator', 'calculator')} with the price on your quote. More longtails and boxes: ${h.a('cargo-bike', 'cargo bikes')}. Sheet: ${h.a('tern-gsd-s10', 'Tern GSD S10')}.</p>`,
   }),
   duel('tern-quick-haul-long-d9-vs-decathlon-e-three-500', 'tern-quick-haul-long-d9', 'decathlon-btwin-e-three-500', 220, 'cargo-bike', {
     nav: 'Quick Haul Long or E-Three 500', card: 'Affordable longtails: a better drive, or a bigger battery.',

@@ -12,6 +12,10 @@ describe('duel', () => {
     expect(avances(a, b)).toHaveLength(avances(b, a).length);
     expect(pourQui(b, a)).toContain('price comes first');
   });
+  it('an offer that turns the prices round leaves price undecided', () => {
+    const t = velo('tern-gsd-s10'), x = velo('benno-boost-evo-6');
+    expect(avances(t, x).some((y) => y.id === 'price')).toBe(false); expect(indecis(t, x).join()).toContain('offers');
+  });
   it('keeps the same type first among close bikes', () => expect(proches(a).slice(0, 2).every((v) => v.category === 'folding')).toBe(true));
   it('load is what the maximum weight leaves', () => expect(charge(velo('tern-quick-haul-p9'))).toBe(127));
 });

@@ -33,17 +33,20 @@ const CRITERES: Critere[] = [
 ];
 const ecrit = (c: Critere, x: number) => (c.id === 'price' ? `£${n(x)}` : `${n(x, c.d ?? 0)} ${c.unite}`);
 
+/** An offer read the same day can turn the order of the list prices round: then price decides nothing. */
+const offreInverse = (a: Velo, b: Velo) => (a.priceGBP < b.priceGBP) !== ((a.offerGBP ?? a.priceGBP) < (b.offerGBP ?? b.priceGBP));
+
 export interface Avance { id: string; titre: string; v: Velo; detail: string; pour: string }
 export function avances(a: Velo, b: Velo): Avance[] {
   return CRITERES.flatMap((c) => {
     const x = c.val(a), y = c.val(b);
-    if (!x || !y || x === y || (c.id !== 'price' && Math.max(x, y) / Math.min(x, y) < 1.05)) return [];
+    if (!x || !y || x === y || (c.id === 'price' && offreInverse(a, b)) || (c.id !== 'price' && Math.max(x, y) / Math.min(x, y) < 1.05)) return [];
     const premier = (x < y) === c.bas, [g, p] = premier ? [x, y] : [y, x];
     return [{ id: c.id, titre: c.titre, v: premier ? a : b, detail: c.id === 'price' ? `${ecrit(c, p - g)} less` : `${ecrit(c, g)} against ${ecrit(c, p)}`, pour: c.pour }];
   });
 }
 /** Figures that decide nothing: level, or missing on one side. */
-export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.val(a) && c.val(b) ? 'about level' : 'not published for both'})`);
+export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.id === 'price' && offreInverse(a, b) ? 'list prices and offers say the opposite: see the table' : c.val(a) && c.val(b) ? 'about level' : 'missing for one or both'})`);
 export const pourQui = (v: Velo, autre: Velo) => {
   const l = avances(v, autre).filter((x) => x.v.slug === v.slug).map((x) => x.pour);
   return l.length ? `if ${l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]}.` : 'leads on none of these figures; a test ride and the fit decide.';

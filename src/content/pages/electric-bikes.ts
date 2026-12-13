@@ -1,5 +1,5 @@
 import { defineGuide } from '../../lib/guide-types';
-import { VELOS_BRUTS, coutC2W } from '../../lib/velos';
+import { VELOS_BRUTS } from '../../lib/velos';
 import { tableModeles, EX } from '../../lib/blocs';
 const N = VELOS_BRUTS.length, MARQUES = new Set(VELOS_BRUTS.map((v) => v.brand)).size;
 const tri = [...VELOS_BRUTS].sort((a, b) => a.priceGBP - b.priceGBP);
@@ -22,6 +22,6 @@ export default defineGuide({
     body: (h) => `<h2>Which type first</h2>
 <p>Start with the place, not the bike. A train or a small flat calls for a ${h.a('folding-electric-bike', 'folding e-bike')}; children or shopping for a ${h.a('cargo-bike', 'cargo bike')}; trails for an ${h.a('electric-mountain-bike', 'electric mountain bike')}; an ordinary commute for a ${h.a('electric-hybrid-bike', 'hybrid')}. Then look at the weight if there are stairs, and at the battery if the trip is long.</p>
 <h2>Every bike, with its cost after tax</h2>
-${tableModeles(h, `List prices; last column: through Cycle to Work on ${h.gbp(EX(h).salaire)} in England, bike handed back, over 12 to ${Math.max(...VELOS_BRUTS.map((v) => coutC2W(v).duree))} months.`)}`,
+${tableModeles(h, `List prices; last column: through Cycle to Work on ${h.gbp(EX(h).salaire)} in England, bike handed back, over the shortest hire of 12 months or more that keeps the minimum wage.`)}`,
   },
 });

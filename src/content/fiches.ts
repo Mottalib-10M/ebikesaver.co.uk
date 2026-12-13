@@ -63,7 +63,7 @@ ${salaires(h, v, [24000, 32000, 45000, 60000])}
     ],
     body: (h, v) => `<h2>What the Family costs you, by salary</h2>
 ${salaires(h, v, [35000, 45000, 60000, 110000])}
-<p>On ${h.gbp(32000)} a twelve-month hire would take too much out of the pay to stay above the minimum wage, so the example at the top of the page uses ${coutC2W(v).duree} months.</p>
+<p>On ${h.gbp(32000)}, a twelve-month hire takes ${h.gbp(v.priceGBP / 12)} a month from gross pay, about ${h.gbp(coutC2W(v).mois)} from what reaches your account. Eighteen months make it easier to live with.</p>
 <h2>A second car, or a box bike</h2>
 <p>Families rarely buy an Urban Arrow instead of a bike; they buy it instead of a car. Put your own miles in the ${h.a('e-bike-vs-car', 'car comparison')}, then add the insurance, the tax and the MOT the second car costs you. Theft cover deserves the same care: see ${h.a('electric-bike-insurance', 'e-bike insurance')}.</p>
 <h2>Before you sign the hire</h2>
