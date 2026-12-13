@@ -60,7 +60,7 @@ export function rangs(v: Velo): Array<{ bon: boolean; texte: string }> {
     if (!x || tous.length < 4) return [];
     const rang = 1 + tous.filter((y) => (c.bas ? y < x : y > x)).length, tiers = Math.ceil(tous.length / 3);
     if (rang > tiers && rang <= tous.length - tiers) return [];
-    return [{ bon: rang <= tiers, texte: `${c.nom}: ${ecrit(c, x)}, ${c.bas ? (c.id === 'price' ? 'cheapest first' : 'lightest first') : 'highest first'} no. ${rang} of ${tous.length}` }];
+    return [{ bon: rang <= tiers, texte: `${c.nom}: ${ecrit(c, x)}, ${rang}${['st', 'nd', 'rd'][rang - 1 - (rang > 20 ? 20 : 0)] ?? 'th'} of ${tous.length}, ${c.id === 'price' ? 'cheapest' : c.bas ? 'lightest' : 'highest'} first` }];
   });
 }
 /** Closest bikes: same type, then nearest price. */
