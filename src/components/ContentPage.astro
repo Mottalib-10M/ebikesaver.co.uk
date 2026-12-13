@@ -12,7 +12,7 @@ import BikeGrid from './BikeGrid.astro';
 import BikeCard from './BikeCard.astro';
 import DuelCard from './DuelCard.astro';
 import OwnDuel from './calc/OwnDuel';
-import { Ring, Leads, Table, Who, Sources } from './calc/Duel';
+import { Ring, Leads, Table, Sources } from './calc/Duel';
 import { route, ROUTES, type Locale } from '../i18n/routes';
 import { label } from '../i18n/nav';
 import { t } from '../i18n/ui';
@@ -68,7 +68,7 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
       <h2 class="mb-3 mt-6 text-xl font-bold text-navy-900">Who leads, on the published figures</h2>
       <div data-resultat><Leads a={duel[0]} b={duel[1]} /></div>
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Which one for whom?</h2>
-      <Who a={duel[0]} b={duel[1]} hrefs={hrefs} />
+      <ul class="m-0 list-none space-y-2 p-0 text-navy-900">{duel.map((b, i) => <li><a href={hrefs[b.slug]} class="font-semibold text-accent-700 underline">{nomVelo(b)}</a>: {page.pour![i]}</li>)}</ul>
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
       <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan, bike handed back at the end.</p>
       <div class="leads">{duel.map((b) => <div><small>{nomVelo(b)}</small><strong>{gbpRond(coutC2W(b).rendu)}</strong><span><a href={`${calc}?prix=${b.priceGBP}`} data-lien-outil class="underline">With my salary</a></span></div>)}</div>

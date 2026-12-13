@@ -56,6 +56,8 @@ export interface PageDef {
   velo?: string;
   /** Written duel of two bikes. */
   duel?: [string, string];
+  /** Written duel: who each bike suits, in the same order. */
+  pour?: [string, string];
   /** Photo cards of a type of bike, or under a price. */
   grille?: { cat?: import('./velos').Categorie; max?: number; sort?: 'price' | 'battery' | 'weight' };
   /** Whole catalogue, or the "your own duel" tool. */
