@@ -10,7 +10,7 @@ export const charge = (v: Velo) => (v.maxKg && v.weightKg ? Math.round(v.maxKg -
 
 export function donnees(v: Velo): Array<[string, string]> {
   return [
-    ['UK price', `£${n(v.priceGBP)}${v.offerGBP ? ` (on offer at £${n(v.offerGBP)} when read)` : ''}`],
+    ['UK price', `£${n(v.priceGBP)}${v.priceSeen ? ` (price seen in ${v.priceSeen})` : ''}${v.offerGBP ? ` (on offer at £${n(v.offerGBP)} when read)` : ''}`],
     ['Type', CATEGORIE_NOM[v.category] + (v.lowStep ? ', low frame' : '')],
     ['Motor', v.motor],
     ['Torque', v.torqueNm ? `${v.torqueNm} Nm` : VIDE],
@@ -37,17 +37,19 @@ const ecrit = (c: Critere, x: number) => (c.id === 'price' ? `£${n(x)}` : `${n(
 /** An offer read the same day can turn the order of the list prices round: then price decides nothing. */
 const offreInverse = (a: Velo, b: Velo) => (a.priceGBP < b.priceGBP) !== ((a.offerGBP ?? a.priceGBP) < (b.offerGBP ?? b.priceGBP));
 
+const prixAncien = (a: Velo, b: Velo) => !!(a.priceSeen || b.priceSeen);
+
 export interface Avance { id: string; titre: string; v: Velo; detail: string; /** Advice, or null when the figure leads without justifying one. */ pour: string | null }
 export function avances(a: Velo, b: Velo): Avance[] {
   return CRITERES.flatMap((c) => {
     const x = c.val(a), y = c.val(b);
-    if (!x || !y || x === y || (c.id === 'price' && offreInverse(a, b)) || Math.abs(x - y) / Math.max(x, y) < c.ecart) return [];
+    if (!x || !y || x === y || (c.id === 'price' && (prixAncien(a, b) || offreInverse(a, b))) || Math.abs(x - y) / Math.max(x, y) < c.ecart) return [];
     const premier = (x < y) === c.bas, [g, p] = premier ? [x, y] : [y, x];
     return [{ id: c.id, titre: c.titre, v: premier ? a : b, detail: c.id === 'price' ? `${ecrit(c, p - g)} less at list price` : `${ecrit(c, g)} against ${ecrit(c, p)}`, pour: (c.bas ? g <= c.niveau : g >= c.niveau) ? c.pour : null }];
   });
 }
 /** Figures that decide nothing: level, or missing on one side. */
-export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.id === 'price' && offreInverse(a, b) ? 'list prices and offers say the opposite: see the table' : c.val(a) && c.val(b) ? 'almost the same' : `not published for ${[a, b].filter((v) => !c.val(v)).map((v) => v.model).join(' or ')}`})`);
+export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.id === 'price' && prixAncien(a, b) ? 'one of the two is not a current price' : c.id === 'price' && offreInverse(a, b) ? 'list prices and offers say the opposite: see the table' : c.val(a) && c.val(b) ? 'almost the same' : `not published for ${[a, b].filter((v) => !c.val(v)).map((v) => v.model).join(' or ')}`})`);
 export const pourQui = (v: Velo, autre: Velo) => {
   const l = avances(v, autre).filter((x) => x.v.slug === v.slug && x.pour).map((x) => x.pour!);
   return l.length ? `if ${l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]}.` : 'no figure speaks clearly for it; the test ride, the fit and the shop decide.';
@@ -56,7 +58,8 @@ export const pourQui = (v: Velo, autre: Velo) => {
 export function rangs(v: Velo): Array<{ bon: boolean; texte: string }> {
   const groupe = VELOS_BRUTS.filter((x) => x.category === v.category);
   return CRITERES.flatMap((c) => {
-    const x = c.val(v), tous = groupe.map(c.val).filter((y): y is number => !!y);
+    if (c.id === 'price' && v.priceSeen) return [];
+    const x = c.val(v), tous = groupe.filter((g) => c.id !== 'price' || !g.priceSeen).map(c.val).filter((y): y is number => !!y);
     if (!x || tous.length < 4) return [];
     const rang = 1 + tous.filter((y) => (c.bas ? y < x : y > x)).length, tiers = Math.ceil(tous.length / 3);
     if (rang > tiers && rang <= tous.length - tiers) return [];

@@ -10,11 +10,11 @@ interface Props { v: Velo; full?: boolean; /** Show the "View bike" label. */ ct
 const { v, full = false, cta = full, eager = false } = Astro.props;
 const ouvre = full && !aFiche(v), Tag = ouvre ? 'div' : 'a';
 ---
-<Tag {...(ouvre ? { id: v.slug } : { href: hrefVelo(v) })} class="bike" data-name={nomVelo(v)} data-brand={v.brand} data-cat={v.category} data-price={v.priceGBP} data-battery={v.batteryWh ?? 0} data-weight={v.weightKg ?? 999} data-low={v.lowStep ? 1 : 0}>
+<Tag {...(ouvre ? { id: v.slug } : { href: hrefVelo(v) })} class="bike" data-name={nomVelo(v)} data-brand={v.brand} data-cat={v.category} data-price={v.priceGBP} data-old={v.priceSeen ? 1 : 0} data-battery={v.batteryWh ?? 0} data-weight={v.weightKg ?? 999} data-low={v.lowStep ? 1 : 0}>
   <img class="bike-photo" src={photoVelo(v, true)} srcset={`${photoVelo(v, true)} 480w, ${photoVelo(v)} ${v.photo.width}w`} sizes="(max-width: 900px) 46vw, 270px" width="480" height={Math.round(480 * v.photo.height / v.photo.width)} alt={altVelo(v)} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   <span class="bike-brand">{v.brand}</span>
   <h3 class="bike-name">{v.model}</h3>
-  <p class="bike-price">{gbpRond(v.priceGBP)}{v.offerGBP && <span class="bike-offer">list price; offer {gbpRond(v.offerGBP)}</span>}</p>
+  <p class="bike-price">{gbpRond(v.priceGBP)}{v.priceSeen && <span class="bike-offer">price seen in {v.priceSeen}</span>}{v.offerGBP && <span class="bike-offer">list price; offer {gbpRond(v.offerGBP)}</span>}</p>
   <p class="bike-facts"><span>{v.batteryWh ? `${v.batteryWh} Wh` : v.rangeMiles ? `${v.rangeMiles} miles` : 'battery n/a'}</span><span>{v.weightKg ? `${Math.round(v.weightKg)} kg` : 'weight n/a'}</span></p>
   {cta && !ouvre && <span class="bike-more">View bike</span>}
   {ouvre && (

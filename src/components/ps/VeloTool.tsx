@@ -213,7 +213,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
       <Head label="Bike price that fits through Cycle to Work" value={gbp(max)} sub={`A ${gbp(max)} bike costs you about ${gbp(M.c2w({ prix: max, salaire, nation, pret, duree }).net)} once the tax and NI saving is counted, before any end-of-hire fee.`} />
       {dedans.length
         ? <Rows rows={dedans.slice(0, 5).map((v) => [v.nom, `${gbp(v.prix)}, you pay ${gbp(M.c2w({ prix: v.prix, salaire, nation, pret, duree }).net)}`] as [string, string])} />
-        : <p data-aucun className="mt-3 text-sm text-navy-900">{`None of our ${liste.length} bikes fits this budget. The cheapest, the ${moinsCher.nom}, would cost you about ${gbp(M.c2w({ prix: moinsCher.prix, salaire, nation, pret, duree }).net)}.`}</p>}
+        : <p data-aucun className="mt-3 text-sm text-navy-900">{`None of our ${liste.length} bikes with a current price fits this budget. The cheapest, the ${moinsCher.nom}, would cost you about ${gbp(M.c2w({ prix: moinsCher.prix, salaire, nation, pret, duree }).net)}.`}</p>}
       <EtapeSuivante texte="Prices are the makers' list prices on the day we read them; shops can charge less." lien={liens.c2w ? ['Your full cost, fee included', liens.c2w] : undefined} />
       {details(<>{taxNote} Bike prices: each card names its source and the date we read it.</>)}
     </>);

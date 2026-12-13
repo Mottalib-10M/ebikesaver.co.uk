@@ -9,7 +9,7 @@ export const CATEGORIE_NOM: Record<Categorie, string> = { commuter: 'Hybrid and 
 export interface Photo { width: number; height: number; author: string; licence: string; licenceUrl: string; source: string; year: string; note: string | null }
 export interface Velo {
   slug: string; brand: string; model: string; version: string; category: Categorie;
-  priceGBP: number; /** Who prints the price: the maker's UK site, a UK dealer, or the cycling press. */ priceKind: 'maker' | 'dealer' | 'press'; priceSource: string; priceNote: string; offerGBP: number | null;
+  priceGBP: number; /** Who prints the price: the maker's UK site, a UK dealer, or the cycling press. */ priceKind: 'maker' | 'dealer' | 'press'; priceSource: string; priceNote: string; /** Month of a price more than six months old: shown next to the figure, never ranked nor compared. */ priceSeen: string | null; offerGBP: number | null;
   motor: string; torqueNm: number | null; batteryWh: number | null; batteryMaxWh: number | null;
   rangeMiles: number | null; /** Battery the range claim is for. */ rangeWh: number | null;
   weightKg: number | null; weightNote: string | null; maxKg: number | null; lowStep: boolean; drive: string;
@@ -18,12 +18,14 @@ export interface Velo {
 }
 export const VELOS_BRUTS = raw as unknown as Velo[];
 export const nomVelo = (v: Velo) => `${v.brand} ${v.model}`;
-/** Short shape used by the budget tool. */
-export const VELOS = VELOS_BRUTS.map((v) => ({ slug: v.slug, nom: nomVelo(v), prix: v.priceGBP, categorie: v.category, wh: v.batteryWh }));
+/** Short shape used by the budget tool: bikes with a current price only. */
+export const VELOS = VELOS_BRUTS.filter((v) => !v.priceSeen).map((v) => ({ slug: v.slug, nom: nomVelo(v), prix: v.priceGBP, categorie: v.category, wh: v.batteryWh }));
 export const velo = (slug: string) => { const v = VELOS_BRUTS.find((x) => x.slug === slug); if (!v) throw new Error(`unknown bike ${slug}`); return v; };
 export const photoVelo = (v: Velo, petit = false) => `/photos/velos/${petit ? 'thumb/' : ''}${v.slug}.webp`;
 export const altVelo = (v: Velo) => `${nomVelo(v)} e-bike${v.photo.note ? `, ${v.photo.note}` : ''}`;
 export const gbpRond = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
+/** Price in a sentence or a table, with its month when it is old. */
+export const prixVu = (v: Velo) => `${gbpRond(v.priceGBP)}${v.priceSeen ? ` (price seen in ${v.priceSeen})` : ''}`;
 
 export const EAPC_TEXTE: Record<Velo['eapc'], string> = {
   stated: '250 W rated, printed for this bike',

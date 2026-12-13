@@ -4,7 +4,7 @@ import { CATEGORIE_NOM, type Velo, type Categorie } from '../lib/velos';
 import BikeCard from './BikeCard.astro';
 interface Props { bikes: Velo[]; full?: boolean; sort?: 'price' | 'battery' | 'weight' }
 const { bikes, full = false, sort = 'price' } = Astro.props;
-const cle = { price: (v: Velo) => v.priceGBP, battery: (v: Velo) => -(v.batteryWh ?? 0), weight: (v: Velo) => v.weightKg ?? 999 }[sort];
+const cle = { price: (v: Velo) => v.priceGBP + (v.priceSeen ? 1e6 : 0), battery: (v: Velo) => -(v.batteryWh ?? 0), weight: (v: Velo) => v.weightKg ?? 999 }[sort];
 const liste = [...bikes].sort((a, b) => cle(a) - cle(b));
 const marques = [...new Set(bikes.map((v) => v.brand))].sort((a, b) => a.localeCompare(b, 'en'));
 const cats = [...new Set(bikes.map((v) => v.category))] as Categorie[];
@@ -39,9 +39,10 @@ const PAS = 24;
     const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
     const step = Number(list.dataset.step) / (matchMedia('(max-width: 560px)').matches ? 2 : 1);
     let limit = step;
+    /** Sorted by price, the bikes whose price is more than six months old come last. */
     const run = () => {
       const s = val('sort'), cards = [...list.children] as HTMLElement[], q = norm(val('q'));
-      cards.sort((a, b) => (Number(a.dataset[s]) - Number(b.dataset[s])) * (s === 'battery' ? -1 : 1)).forEach((c) => list.appendChild(c));
+      cards.sort((a, b) => (s === 'price' ? Number(a.dataset.old) - Number(b.dataset.old) : 0) || (Number(a.dataset[s]) - Number(b.dataset[s])) * (s === 'battery' ? -1 : 1)).forEach((c) => list.appendChild(c));
       let n = 0;
       cards.forEach((c) => {
         const d = c.dataset, ok = (!q || norm(d.name!).includes(q)) && (!val('brand') || d.brand === val('brand')) && (!val('cat') || d.cat === val('cat')) && (!val('price') || Number(d.price) <= Number(val('price'))) && Number(d.battery) >= Number(val('battery')) && (!val('low') || d.low === '1');

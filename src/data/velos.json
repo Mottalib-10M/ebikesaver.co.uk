@@ -33,7 +33,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Brompton,_Cyclingworld_Europe_2025,_Meerbusch_%28P1045033%29.jpg",
    "year": "2025",
    "note": "with an accessory front bag"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "tern-gsd-s10",
@@ -69,7 +70,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:GSD_S10_at_Eurobike_2025.png",
    "year": "2025",
    "note": "a line of text on the wall has been painted over"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "tern-quick-haul-p9",
@@ -105,7 +107,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Velo_24,_Berlin_%28VB243502%29.jpg",
    "year": "2024",
    "note": "with an accessory rear basket"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "tern-quick-haul-long-d9",
@@ -141,7 +144,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Tern,_Cycling_World_Europe_2025,_Meerbusch_%28File1313-2%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "tern-orox-s12",
@@ -177,7 +181,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Tern_Orox,_Eurobike_2025,_Frankfurt_am_Main_%28P1048254%29.jpg",
    "year": "2025",
    "note": "loaded with panniers"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "urban-arrow-family",
@@ -189,7 +194,7 @@
   "priceKind": "press",
   "priceSource": "Cycle Sprog review, June 2025",
   "specUrl": "https://www.cyclesprog.co.uk/reviews/urban-arrow-family-review/",
-  "priceNote": "price at the time of the test; the newer FamilyNext² Pro is £6,499 at Fully Charged",
+  "priceNote": "the newer FamilyNext² Pro is £6,499 at Fully Charged",
   "offerGBP": null,
   "motor": "Bosch Cargo Line",
   "torqueNm": 85,
@@ -213,7 +218,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Urban_Arrow,_Cyclingworld_Europe_2025,_Meerbusch_%28P1045016%29.jpg",
    "year": "2025",
    "note": "with an accessory baby seat"
-  }
+  },
+  "priceSeen": "June 2025"
  },
  {
   "slug": "gazelle-makki-load",
@@ -249,7 +255,8 @@
    "source": "https://www.flickr.com/photos/39453974@N04/53726242635",
    "year": "2024",
    "note": "black and white original"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "decathlon-btwin-e-three-500",
@@ -285,7 +292,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Velo_24,_Berlin_%28VB243710%29.jpg",
    "year": "2024",
    "note": "price sign of a German fair in the picture"
-  }
+  },
+  "priceSeen": "March 2026"
  },
  {
   "slug": "benno-boost-evo-6",
@@ -321,7 +329,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Benno_Boost,_Cyclingworld_Europe_2024,_Meerbusch_%28P1170793%29.jpg",
    "year": "2024",
    "note": "with accessory rails, pads and front crate"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "benno-46er",
@@ -357,7 +366,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Benno_46er,_Velo_24,_Berlin_%28VB243596%29.jpg",
    "year": "2024",
    "note": "with accessory seat pad and wheel guards"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "riese-mueller-carrie",
@@ -393,7 +403,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Riese_und_Mueller_Carrie,_VELO_2025,_Berlin_%28P1047225%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "specialized-turbo-porto",
@@ -429,7 +440,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cycling_World_Europe_2025,_Meerbusch_%28P1045274%29.jpg",
    "year": "2025",
    "note": "with an accessory crate"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "cube-trike-family-hybrid",
@@ -465,7 +477,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cube,_Cyclingworld_Europe_2024,_Meerbusch_%28P1170875%29.jpg",
    "year": "2024",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "chike-e-kids",
@@ -501,7 +514,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Chike,_Cyclingworld_Europe_2024,_Meerbusch_%28P1170906%29.jpg",
    "year": "2024",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "chike-e-cargo",
@@ -537,43 +551,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Chike,_Velo_24,_Berlin_%28VB243534%29.jpg",
    "year": "2024",
    "note": "with an accessory canopy"
-  }
- },
- {
-  "slug": "ca-go-cs70",
-  "brand": "Ca Go",
-  "model": "CS70 Edition 5",
-  "version": "Edition 5",
-  "category": "cargo",
-  "priceGBP": 3890,
-  "priceKind": "press",
-  "priceSource": "BikeBiz, 14 April 2025",
-  "specUrl": "https://bikebiz.com/ca-go-bikes-introduces-edition-5-birthday-celebration-with-reduced-rrps-improved-specs/",
-  "priceNote": "starting price of the CS range",
-  "offerGBP": null,
-  "motor": "Bosch Performance Line SX",
-  "torqueNm": 60,
-  "batteryWh": 400,
-  "batteryMaxWh": null,
-  "rangeMiles": null,
-  "rangeWh": 400,
-  "weightKg": null,
-  "weightNote": null,
-  "maxKg": 180,
-  "lowStep": true,
-  "eapc": "motor",
-  "drive": "Microshift derailleur",
-  "specRead": "2026-12-13",
-  "photo": {
-   "width": 1000,
-   "height": 750,
-   "author": "Matti Blume",
-   "licence": "CC BY-SA 4.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-   "source": "https://commons.wikimedia.org/wiki/File:Ca_Go,_Cyclingworld_Europe_2025,_Meerbusch_%28P1045092%29.jpg",
-   "year": "2025",
-   "note": "loaded with bags"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "uto-pro20",
@@ -609,7 +588,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Eovolt_Afternoon_Pro,_Cycling_World_Europe_2025,_Meerbusch_%28P1045297%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "heybike-helio-f",
@@ -645,7 +625,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Heybike_Helio_F_x_malarko,_Eurobike_2025,_Frankfurt_am_Main_%28P1048238%29.jpg",
    "year": "2025",
    "note": "the cream bike behind is another model"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "heybike-ec-compact-city",
@@ -681,7 +662,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Heybike_EC_Compact,_Eurobike_2024,_Frankfurt_am_Main_%28EB245530%29.jpg",
    "year": "2024",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "isy-skyfly-e5",
@@ -717,7 +699,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:ISY,_Cycling_World_Europe_2025,_Meerbusch_%28File1307-2%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "specialized-turbo-tero-4-eq",
@@ -753,7 +736,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Specialized_Turbo_Tero,_Cycling_World_Europe_2025,_Meerbusch_%28P1045273%29.jpg",
    "year": "2025",
    "note": "trim level not legible on the bike"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "specialized-turbo-vado-3",
@@ -789,7 +773,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cycling_World_Europe_2025,_Meerbusch_%28P1045275%29.jpg",
    "year": "2025",
    "note": "step-through version shown"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "trek-verve-plus-3",
@@ -825,7 +810,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Trek_Verve_e-bike.jpg",
    "year": "2024",
    "note": "2024 bike with an accessory pannier"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "vanmoof-s6",
@@ -861,7 +847,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Van_Moof,_Eurobike_2025,_Frankfurt_am_Main_%28P1048305%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "canyon-pathlite-on-7-suv",
@@ -897,7 +884,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Canyon,_Cyclingworld_Europe_2024,_Meerbusch_%28P1170786%29.jpg",
    "year": "2024",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "cowboy-cross",
@@ -933,7 +921,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cowbow,_Cycling_World_Europe_2025,_Meerbusch_%28P1045216%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "orbea-diem-10",
@@ -969,7 +958,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Orbea,_Cyclingworld_Europe_2024,_Meerbusch_%28P1170850%29.jpg",
    "year": "2024",
    "note": "trim level not legible on the bike"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "scott-silence-eride",
@@ -978,11 +968,11 @@
   "version": "carbon frame",
   "category": "commuter",
   "priceGBP": 6899,
-  "priceKind": "press",
-  "priceSource": "ebiketips (road.cc), 27 September 2024",
-  "specUrl": "https://road.cc/ebiketips/content/news/the-scott-silence-eride-is-a-145kg-mid-motor-urban-e-bike-but-it-comes-at-a-price-5581",
-  "priceNote": "UK list price at launch",
-  "offerGBP": null,
+  "priceKind": "dealer",
+  "priceSource": "Balfes Bikes, UK dealer",
+  "specUrl": "https://www.balfesbikes.co.uk/bikes/electric-bikes/scott-silence-eride-electric-hybrid-bike-2026-in-white__74410",
+  "priceNote": "2026 model, pre-order",
+  "offerGBP": 4829,
   "motor": "TQ HPR50",
   "torqueNm": 50,
   "batteryWh": 360,
@@ -1005,7 +995,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Scott_Silence_eRIDE,_Cycling_World_Europe_2025,_Meerbusch_%28P1045290%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "engwe-mapfour-n1-pro",
@@ -1017,7 +1008,7 @@
   "priceKind": "press",
   "priceSource": "T3 test, 24 February 2025",
   "specUrl": "https://www.t3.com/active/cycling/engwe-mapfour-n1-pro-review",
-  "priceNote": "price at Engwe UK given by the testers; the same at Rapid Scooter, out of stock on 13 December 2026",
+  "priceNote": "sold out at Rapid Scooter on 13 December 2026",
   "offerGBP": null,
   "motor": "Ananda mid motor",
   "torqueNm": 80,
@@ -1041,7 +1032,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Engwe,_Eurobike_2025,_Frankfurt_am_Main_%28P1048367%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": "February 2025"
  },
  {
   "slug": "tenways-cgo600-pro",
@@ -1077,7 +1069,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Tenways_CGO600_Pro_Avocado_Green.jpg",
    "year": "2023",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "tenways-cgo009",
@@ -1113,7 +1106,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Eurobike_2025,_Frankfurt_am_Main_%28P1048225%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "tenways-ago-air",
@@ -1149,7 +1143,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Eurobike_2025,_Frankfurt_am_Main_%28P1048228%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "tenways-ago-t",
@@ -1185,7 +1180,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cycling_World_Europe_2025,_Meerbusch_%28P1045222%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "kalkhoff-entice-3",
@@ -1221,7 +1217,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Kalkhoff_E-Bike_Entice_3.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "kalkhoff-image-3-advance",
@@ -1257,7 +1254,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cyclingworld_Europe_2025,_Meerbusch_%28P1045081%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "riese-mueller-delite5",
@@ -1293,7 +1291,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Riese_%26_Mueller,_Cycling_World_Europe_2025,_Meerbusch_%28P1045292%29.jpg",
    "year": "2025",
    "note": "pinion version shown"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "riese-mueller-delite4-gt",
@@ -1329,7 +1328,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Riese_und_Mueller,_Cyclingworld_Europe_2024,_Meerbusch_%28P1170805%29.jpg",
    "year": "2024",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "riese-mueller-charger4-gt",
@@ -1365,7 +1365,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Riese_%26_Mueller,_Cycling_World_Europe_2025,_Meerbusch_%28P1045291%29.jpg",
    "year": "2025",
    "note": "GT vario version shown"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "riese-mueller-culture-mixte",
@@ -1401,7 +1402,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cyclingworld_Europe_2025,_Meerbusch_%28P1045112%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "specialized-turbo-levo-4",
@@ -1437,7 +1439,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:S-Works_Turbo_Levo_4,_VELO_2025,_Berlin_%28P1047023%29.jpg",
    "year": "2025",
    "note": "the S-Works version of the same generation shown"
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "moustache-game-160-7",
@@ -1473,7 +1476,8 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cyclingworld_Europe_2025,_Meerbusch_%28P1045037%29.jpg",
    "year": "2025",
    "note": null
-  }
+  },
+  "priceSeen": null
  },
  {
   "slug": "cube-ams-hybrid-one44",
@@ -1509,6 +1513,7 @@
    "source": "https://commons.wikimedia.org/wiki/File:Cube_AMS_Hybrid_One44_C68X,_Cyclingworld_Europe_2024,_Meerbusch_%28P1170854%29.jpg",
    "year": "2024",
    "note": "trim level not legible on the bike"
-  }
+  },
+  "priceSeen": null
  }
 ]

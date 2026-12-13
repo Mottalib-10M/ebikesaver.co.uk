@@ -8,7 +8,7 @@ export function Ring({ a, b, hrefs }: P) {
     <figure key={v.slug}>
       <img className="bike-photo" src={photoVelo(v)} width={v.photo.width} height={v.photo.height} alt={altVelo(v)} decoding="async" />
       <a href={hrefs[v.slug]} className="bike-name">{nomVelo(v)}</a>
-      <p className="bike-price">{gbpRond(v.priceGBP)}{v.offerGBP && <span className="bike-offer">list price; offer {gbpRond(v.offerGBP)}</span>}</p>
+      <p className="bike-price">{gbpRond(v.priceGBP)}{v.priceSeen && <span className="bike-offer">price seen in {v.priceSeen}</span>}{v.offerGBP && <span className="bike-offer">list price; offer {gbpRond(v.offerGBP)}</span>}</p>
       <figcaption>Photo: <a href={v.photo.source} target="_blank" rel="nofollow noopener" className="underline">{v.photo.author}</a>, <a href={v.photo.licenceUrl} target="_blank" rel="license nofollow noopener" className="underline">{v.photo.licence}</a>{v.photo.note ? `; ${v.photo.note}` : ''}</figcaption>
     </figure>))}</div>;
 }

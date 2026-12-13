@@ -24,7 +24,7 @@ const tous = route('electric-bikes', lang), comparer = route('compare-electric-b
 const N = VELOS_BRUTS.length;
 /** Well-known brands in the UK, one bike each. No search volume per model has been measured: the title does not say "most searched". */
 const CONNUS = ['brompton-electric-g-line', 'specialized-turbo-vado-3', 'tern-gsd-s10', 'trek-verve-plus-3', 'vanmoof-s6', 'canyon-pathlite-on-7-suv', 'gazelle-makki-load', 'decathlon-btwin-e-three-500'].map(velo);
-const moinsChers = [...VELOS_BRUTS].sort((a, b) => a.priceGBP - b.priceGBP).slice(0, 4);
+const moinsChers = VELOS_BRUTS.filter((v) => !v.priceSeen).sort((a, b) => a.priceGBP - b.priceGBP).slice(0, 4);
 const besoins: Array<[string, string, string, string]> = [
   ['electric-hybrid-bike', 'orbea-diem-10', 'Ride to work', 'Hybrid and commuter bikes'],
   ['folding-electric-bike', 'uto-pro20', 'Take it on the train', 'Folding e-bikes'],

@@ -1,11 +1,11 @@
 ---
 /** Card of a duel: two photos, names, prices. Without `id`, it opens the pair in "your own duel". */
-import { velo, nomVelo, photoVelo, gbpRond } from '../lib/velos';
+import { velo, nomVelo, photoVelo, gbpRond, prixVu } from '../lib/velos';
 import { route } from '../i18n/routes';
 interface Props { id?: string; duel: [string, string] }
 const { id, duel } = Astro.props; const vs = duel.map(velo);
 ---
 <a href={id ? route(id, 'en') : `${route('compare-electric-bikes', 'en')}?a=${duel[0]}&b=${duel[1]}`} class="duel-card">
   <span class="duel-photos">{vs.map((v) => <img src={photoVelo(v, true)} width="480" height={Math.round(480 * v.photo.height / v.photo.width)} alt="" loading="lazy" decoding="async" />)}</span>
-  <strong>{vs.map(nomVelo).join(' or ')}</strong><small>{vs.map((v) => `${gbpRond(v.priceGBP)}${v.offerGBP ? ` (offer ${gbpRond(v.offerGBP)})` : ''}`).join(' against ')}</small>
+  <strong>{vs.map(nomVelo).join(' or ')}</strong><small>{vs.map((v) => `${prixVu(v)}${v.offerGBP ? ` (offer ${gbpRond(v.offerGBP)})` : ''}`).join(' against ')}</small>
 </a>

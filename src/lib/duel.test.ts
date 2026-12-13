@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { VELOS_BRUTS, velo, coutC2W } from './velos';
-import { avances, indecis, pourQui, proches, charge } from './duel';
+import { avances, indecis, pourQui, proches, charge, rangs } from './duel';
 import { plancher } from './engine/velo';
 const a = velo('brompton-electric-g-line'), b = velo('uto-pro20');
 describe('duel', () => {
@@ -23,6 +23,11 @@ describe('duel', () => {
   it('an offer that turns the prices round leaves price undecided', () => {
     const t = velo('tern-gsd-s10'), x = velo('benno-boost-evo-6');
     expect(avances(t, x).some((y) => y.id === 'price')).toBe(false); expect(indecis(t, x).join()).toContain('offers');
+  });
+  it('an old price is never ranked nor compared', () => {
+    const u = velo('urban-arrow-family'), g = velo('gazelle-makki-load');
+    expect(avances(u, g).some((x) => x.id === 'price')).toBe(false); expect(indecis(u, g).join()).toContain('not a current price');
+    for (const v of VELOS_BRUTS.filter((x) => x.priceSeen)) expect(rangs(v).some((r) => r.texte.startsWith('Price'))).toBe(false);
   });
   it('keeps the same type first among close bikes', () => expect(proches(a).slice(0, 2).every((v) => v.category === 'folding')).toBe(true));
   it('load is what the maximum weight leaves', () => expect(charge(velo('tern-quick-haul-p9'))).toBe(127));

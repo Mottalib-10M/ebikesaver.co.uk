@@ -1,6 +1,6 @@
 /** Model sheets for the bikes people look up most by brand (the four older sheets live in pages/). Figures come from data/velos.json. */
 import { defineGuide, type PageDef, type PageText, type Helpers } from '../lib/guide-types';
-import { velo, coutC2W, type Velo } from '../lib/velos';
+import { velo, coutC2W, prixVu, type Velo } from '../lib/velos';
 import { tableSalaires } from '../lib/blocs';
 
 type Texte = Omit<PageText, 'slug' | 'nav' | 'resume' | 'faqs' | 'body' | 'intro'> & { intro: (h: Helpers, v: Velo) => string; resume: (h: Helpers, v: Velo) => string; faqs: (h: Helpers, v: Velo) => Array<{ q: string; a: string }>; body: (h: Helpers, v: Velo) => string };
@@ -8,7 +8,7 @@ const fiche = (slug: string, order: number, related: string[], t: Texte, sources
   const v = velo(slug);
   return defineGuide({ id: slug, group: 'models', order, velo: slug, related, sources, en: { ...t, slug, nav: `${v.brand} ${v.model}`, intro: (h) => t.intro(h, v), resume: (h) => t.resume(h, v), faqs: (h) => t.faqs(h, v), body: (h) => t.body(h, v) } });
 };
-const salaires = (h: Helpers, v: Velo, l: number[]) => tableSalaires(h, v.priceGBP, `${v.brand} ${v.model} at ${h.gbp(v.priceGBP)}, 12-month hire, England, Wales or Northern Ireland, ${h.P.taxYear}, before any end-of-hire fee.`, 'ruk', 'aucun', l);
+const salaires = (h: Helpers, v: Velo, l: number[]) => tableSalaires(h, v.priceGBP, `${v.brand} ${v.model} at ${prixVu(v)}, 12-month hire, England, Wales or Northern Ireland, ${h.P.taxYear}, before any end-of-hire fee.`, 'ruk', 'aucun', l);
 
 export const FICHES: PageDef[] = [
   fiche('tern-quick-haul-p9', 50, ['cargo-bike', 'tern-gsd-s10', 'cycle-to-work-scheme'], {
@@ -31,12 +31,12 @@ ${salaires(h, v, [26000, 32000, 45000, 60000])}
 <p>At ${h.gbp(v.priceGBP)} the sacrifice is ${h.gbp(v.priceGBP / 12)} a month over a year. Part-time pay may not leave room for that above the minimum wage; the ${h.a('cycle-to-work-scheme', 'rules checker')} tests your hours, and an 18-month hire brings it down to ${h.gbp(v.priceGBP / 18)}.</p>`,
   }),
   fiche('decathlon-btwin-e-three-500', 60, ['cargo-bike', 'tern-quick-haul-long-d9-vs-decathlon-e-three-500', 'e-bike-vs-car'], {
-    card: 'The cheapest longtail here: £2,799, 711 Wh, 39 kg.',
+    card: 'The R500E\'s successor: 711 Wh, 39 kg, £2,799 seen in March 2026.',
     title: 'Decathlon E-Three 500 UK 2026: Longtail Price, Real Cost',
-    description: 'Decathlon Btwin E-Three 500 longtail in the UK: £2,799 list price, 711 Wh battery, 60 Nm hub motor, 39 kg, and what it costs after Cycle to Work tax saving.',
-    h1: 'Decathlon Btwin E-Three 500: a longtail for under £3,000',
-    intro: (h, v) => `The Decathlon E-Three 500 is the cheapest longtail on this site, at ${h.gbp(v.priceGBP)}. It followed the R500E in March 2026.`,
-    resume: (h, v) => `The Btwin E-Three 500 is the longtail that replaced Decathlon's R500E in March 2026. The cycling site ebiketips gave its UK price on launch as ${h.gbp(v.priceGBP)}, with an opening offer of £2,499; we could not read Decathlon's own UK page, so check today's price there. For that money you get a large ${v.batteryWh} Wh battery, good for 31 to 50 miles according to Decathlon, a motor in the rear wheel with ${v.torqueNm} Nm, eight derailleur gears, hydraulic disc brakes and a built-in wheel lock. Two things explain the gap with a Tern or a Benno. The motor sits in the wheel, so it does not use the gears: on a steep street with two children, it works harder than a motor at the pedals. And at ${v.weightKg} kg the bike is one of the heavier ones to push, park or turn in a hallway. On flat or rolling streets, for school and shopping, neither may matter.`,
+    description: 'Decathlon Btwin E-Three 500 longtail in the UK: £2,799 seen in March 2026, 711 Wh battery, 60 Nm hub motor, 39 kg, and its cost after the Cycle to Work saving.',
+    h1: 'Decathlon Btwin E-Three 500: the longtail that replaced the R500E',
+    intro: (h, v) => `The Decathlon E-Three 500 is a longtail with a big battery, launched at ${prixVu(v)}. Check today's price with Decathlon: we found no more recent one.`,
+    resume: (h, v) => `The Btwin E-Three 500 is the longtail that replaced Decathlon's R500E in March 2026. The cycling site ebiketips gave its UK price on launch as ${h.gbp(v.priceGBP)}, with an opening offer of £2,499; we could not read Decathlon's own UK page, so check today's price there. For that money you get a large ${v.batteryWh} Wh battery, good for 31 to 50 miles according to Decathlon, a motor in the rear wheel with ${v.torqueNm} Nm, eight derailleur gears, hydraulic disc brakes and a built-in wheel lock. Two things separate it from a Tern or a Benno. The motor sits in the wheel, so it does not use the gears: on a steep street with two children, it works harder than a motor at the pedals. And at ${v.weightKg} kg the bike is one of the heavier ones to push, park or turn in a hallway. On flat or rolling streets, for school and shopping, neither may matter.`,
     faqs: (h, v) => [
       { q: 'What is the difference from the R500E?', a: `The E-Three 500 is its successor. ebiketips reports a bigger ${v.batteryWh} Wh battery, ${v.torqueNm} Nm of torque and the B\'Clip system for swapping seats, baskets and boxes in seconds. An R500E in a shop or second hand is the older bike: compare the batteries before paying the same.` },
       { q: 'How many children can it carry?', a: 'Decathlon sells the E-Three 500 for passengers and cargo and quotes a 170 kg payload according to the cycling press, without saying on the page we read how it splits between rider and rack. Ask in the shop for the rack limit, add up the children with their seats, and leave a margin.' },
@@ -44,18 +44,18 @@ ${salaires(h, v, [26000, 32000, 45000, 60000])}
     ],
     body: (h, v) => `<h2>What the E-Three 500 costs you, by salary</h2>
 ${salaires(h, v, [24000, 32000, 45000, 60000])}
-<h2>Is the dearer longtail worth it?</h2>
-<p>Our ${h.a('tern-quick-haul-long-d9-vs-decathlon-e-three-500', 'comparison with the Tern Quick Haul Long D9')} sets the figures side by side: ${h.gbp(velo('tern-quick-haul-long-d9').priceGBP - v.priceGBP)} more buys a motor at the pedals and ten kilos less, but a smaller battery. On hills the Tern's drive is the argument; on the flat, the Decathlon's price is.</p>
+<h2>Against a longtail with a motor at the pedals</h2>
+<p>Our ${h.a('tern-quick-haul-long-d9-vs-decathlon-e-three-500', 'comparison with the Tern Quick Haul Long D9')} sets the figures side by side: the Tern has its motor at the pedals and weighs ten kilos less, but has a smaller battery. On hills the Tern's drive is the argument; on the flat, the Decathlon's battery is.</p>
 <h2>What a charge costs</h2>
 <p>Filling ${v.batteryWh} Wh takes about ${h.num(h.M.coutCharge(v.batteryWh!), 0)}p of electricity at the price cap. Against a car on the same school run, the saving is in the fuel and the parking: the ${h.a('e-bike-vs-car', 'car comparison')} counts both.</p>`,
   }, ['taux', 'eim21667a', 'ofgem']),
   fiche('urban-arrow-family', 70, ['cargo-bike', 'urban-arrow-family-vs-gazelle-makki-load', 'electric-bike-insurance'], {
-    card: 'The Dutch box bike: £5,899 as tested, 50 kg, 250 kg in all.',
+    card: 'The Dutch box bike: 50 kg, 250 kg in all, £5,899 seen in June 2025.',
     title: 'Urban Arrow Family UK 2026: Price, Weight, Cost After Tax',
-    description: 'Urban Arrow Family in the UK: £5,899 for the Cargo Line version as tested, 50 kg, 250 kg maximum, about 31 miles of range, and its Cycle to Work cost.',
+    description: 'Urban Arrow Family in the UK: £5,899 for the Cargo Line, a price seen in June 2025, 50 kg, 250 kg maximum, 31 miles of range, and its Cycle to Work cost.',
     h1: 'Urban Arrow Family: what the box bike really costs',
-    intro: (h, v) => `The Urban Arrow Family is the front-box bike most British parents picture first. A UK reviewer gives ${h.gbp(v.priceGBP)} for the Cargo Line version.`,
-    resume: (h, v) => `The Urban Arrow Family is a Dutch front-loader: a foam box on an aluminium frame, between the rider and a small front wheel, with room for two or three children where you can see them. The price we use, ${h.gbp(v.priceGBP)}, is the one Cycle Sprog printed for the Cargo Line version in its June 2025 test; Urban Arrow's own site shows only euros. UK dealers now push the newer FamilyNext, which Fully Charged lists at £6,499, so ask for both. The bike weighs ${v.weightKg} kg empty and may weigh ${v.maxKg} kg loaded, which leaves about 200 kg for everyone on board. Urban Arrow gives an average range of 50 km, about 31 miles, a careful figure when most makers print their best case. It is 2.74 m long: the question to settle before the price is where it will sleep.`,
+    intro: (h, v) => `The Urban Arrow Family is the front-box bike most British parents picture first. The last UK price we found for the Cargo Line version is ${prixVu(v)}.`,
+    resume: (h, v) => `The Urban Arrow Family is a Dutch front-loader: a foam box on an aluminium frame, between the rider and a small front wheel, with room for two or three children where you can see them. The price we use, ${prixVu(v)}, is the one Cycle Sprog printed for the Cargo Line version in its test; Urban Arrow's own site shows only euros. UK dealers now push the newer FamilyNext, which Fully Charged lists at £6,499, so ask for both. The bike weighs ${v.weightKg} kg empty and may weigh ${v.maxKg} kg loaded, which leaves about 200 kg for everyone on board. Urban Arrow gives an average range of 50 km, about 31 miles, a careful figure when most makers print their best case. It is 2.74 m long: the question to settle before the price is where it will sleep.`,
     faqs: (h, v) => [
       { q: 'Family or FamilyNext?', a: 'The FamilyNext is the newer design, and the one UK dealers such as Fully Charged show first, at £6,499 for the FamilyNext² Pro on 13 December 2026. The older Family keeps its place when a dealer has one at a lower price. Compare the motor, the battery and the rain cover included, not only the name.' },
       { q: 'Is it hard to ride?', a: `Most riders need a few minutes to get used to a front wheel far ahead of them. The weight, ${v.weightKg} kg, is felt when you push it or miss a start uphill, less once rolling. Try it loaded, on a street with a slope, before you sign a hire for a bike of this price.` },
@@ -69,7 +69,7 @@ ${salaires(h, v, [35000, 45000, 60000, 110000])}
 <h2>Before you sign the hire</h2>
 <p>Ask the dealer for the length, the width and the turning circle, and chalk them on your drive. Ask who collects the bike if it breaks down: a 50 kg bike does not go in a hatchback.</p>
 <h2>The other box</h2>
-<p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Gazelle Makki Load')} carries the same total weight for ${h.gbp(v.priceGBP - velo('gazelle-makki-load').priceGBP)} less.</p>`,
+<p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Gazelle Makki Load')} carries the same total weight, has a belt, and starts at ${h.gbp(velo('gazelle-makki-load').priceGBP)} on the maker's UK site in December 2026.</p>`,
   }),
   fiche('gazelle-makki-load', 80, ['cargo-bike', 'urban-arrow-family-vs-gazelle-makki-load', 'cycle-to-work-higher-rate'], {
     card: 'Front box with belt and stepless gears: £4,999, 250 kg in all.',
@@ -90,7 +90,7 @@ ${salaires(h, v, [32000, 45000, 60000, 110000])}
 <h2>A test ride that tells you something</h2>
 <p>Put the children in. Start on a slope, stop at a kerb, turn in a side street. An empty box bike rides well on any forecourt; it is the loaded one you are buying.</p>
 <h2>Where it stands among box bikes</h2>
-<p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Urban Arrow Family')} is dearer, with slightly more torque. The three-wheelers, Chike and Cube, do not need balancing at a standstill, at ${h.gbp(velo('chike-e-kids').priceGBP)} and ${h.gbp(velo('cube-trike-family-hybrid').priceGBP)}. All are on the ${h.a('cargo-bike', 'cargo bike page')}.</p>`,
+<p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Urban Arrow Family')} has slightly more torque; its last UK price dates from June 2025. The three-wheelers, Chike and Cube, do not need balancing at a standstill, at ${h.gbp(velo('chike-e-kids').priceGBP)} and ${h.gbp(velo('cube-trike-family-hybrid').priceGBP)}. All are on the ${h.a('cargo-bike', 'cargo bike page')}.</p>`,
   }),
   fiche('vanmoof-s6', 90, ['electric-hybrid-bike', 'vanmoof-s6-vs-cowboy-cross', 'electric-bike-insurance'], {
     card: 'Connected city bike with automatic gears: £3,098, 487 Wh, 23 kg.',

@@ -25,7 +25,7 @@ const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh}
       <button type="submit" class="btn">Compare</button>
     </form>
     <div data-resultat>
-      <p class="m-0"><span class="sheet-price">{gbpRond(v.priceGBP)}</span>{v.offerGBP && <span class="ml-2 text-sm">list price; on offer at {gbpRond(v.offerGBP)} when read</span>}</p>
+      <p class="m-0"><span class="sheet-price">{gbpRond(v.priceGBP)}</span>{v.priceSeen && <span class="ml-2 text-sm font-semibold">price seen in {v.priceSeen}</span>}{v.offerGBP && <span class="ml-2 text-sm">list price; on offer at {gbpRond(v.offerGBP)} when read</span>}</p>
       <dl class="sheet-keys">{cles.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
     </div>
     <p class="m-0 text-sm text-navy-700">{v.version[0].toUpperCase() + v.version.slice(1)}. Price: <a href={v.specUrl} rel="nofollow noopener" target="_blank" class="underline">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}.</p>
@@ -41,7 +41,7 @@ const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh}
       <div><small>Keep it, higher rate (£60,000)</small><strong>{gbpRond(haut.garde)}</strong></div>
       <div><small>One full charge</small><strong>{v.batteryWh ? `${Math.round(coutCharge(v.batteryWh))}p` : VIDE}</strong></div>
     </div>
-    <p class="m-0 text-sm">Example, not your result: {gbpRond(S)} a year in England, no student loan, {c.duree} payments ({gbpRond(c.mois)} a month less take-home pay). Kept: the hire is extended to year 4 without more payments, then you pay HMRC's value, {Math.round(P.c2w.rachat.plus500[4] * 1000) / 10}% of the price. Electricity at the price cap, {P.energie.elec}p a kWh.</p>
+    <p class="m-0 text-sm">Example, not your result{v.priceSeen && `, at the price seen in ${v.priceSeen}`}: {gbpRond(S)} a year in England, no student loan, {c.duree} payments ({gbpRond(c.mois)} a month less take-home pay). Kept: the hire is extended to year 4 without more payments, then you pay HMRC's value, {Math.round(P.c2w.rachat.plus500[4] * 1000) / 10}% of the price. Electricity at the price cap, {P.energie.elec}p a kWh.</p>
     <a href={calc} data-lien-outil class="btn mt-2">Use my own salary</a>
   </div>
 </section>

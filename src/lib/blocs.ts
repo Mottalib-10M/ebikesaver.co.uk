@@ -1,7 +1,7 @@
 /** Tables and short phrases built from the engine: every figure on a page comes through here or through h.gbp / h.num. */
 import type { Helpers } from './guide-types';
 import type { Nation, Pret } from './engine/velo';
-import { VELOS_BRUTS, nomVelo, coutC2W, type Categorie } from './velos';
+import { VELOS_BRUTS, prixVu, nomVelo, coutC2W, type Categorie } from './velos';
 
 export const EX = (h: Helpers) => h.P.exemple.valeurs;
 /** The example case run through the engine. */
@@ -31,8 +31,8 @@ export function tableBandes(h: Helpers, nation: Nation, caption: string) {
 export const lienVelo = (h: Helpers, v: (typeof VELOS_BRUTS)[number], texte = nomVelo(v)) => { const a = h.a(v.slug, texte); return a === texte ? h.a('electric-bikes', texte).replace('">', `#${v.slug}">`) : a; };
 /** Models of a category (or all), with the price and the Cycle to Work cost of the example salary. */
 export function tableModeles(h: Helpers, caption: string, cat?: Categorie) {
-  const l = VELOS_BRUTS.filter((v) => !cat || v.category === cat).sort((a, b) => a.priceGBP - b.priceGBP);
-  return h.table(['Model', 'Price', 'Battery', 'Weight', `Through Cycle to Work on ${h.gbp(EX(h).salaire)}`], l.map((v) => [lienVelo(h, v), h.gbp(v.priceGBP), v.batteryWh ? `${h.num(v.batteryWh)} Wh` : 'n/a', v.weightKg ? `${h.num(v.weightKg, 1)} kg` : 'n/a', h.gbp(coutC2W(v).rendu)]), caption, ['l', 'r', 'r', 'r', 'r']);
+  const l = VELOS_BRUTS.filter((v) => !cat || v.category === cat).sort((a, b) => Number(!!a.priceSeen) - Number(!!b.priceSeen) || a.priceGBP - b.priceGBP);
+  return h.table(['Model', 'Price', 'Battery', 'Weight', `Through Cycle to Work on ${h.gbp(EX(h).salaire)}`], l.map((v) => [lienVelo(h, v), prixVu(v), v.batteryWh ? `${h.num(v.batteryWh)} Wh` : 'n/a', v.weightKg ? `${h.num(v.weightKg, 1)} kg` : 'n/a', h.gbp(coutC2W(v).rendu)]), caption, ['l', 'r', 'r', 'r', 'r']);
 }
 /** Yearly commute cost against the car for several distances. */
 export function tableTrajets(h: Helpers, caption: string, wh: number) {

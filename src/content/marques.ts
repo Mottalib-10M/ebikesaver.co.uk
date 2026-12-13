@@ -75,7 +75,7 @@ export const MARQUES: PageDef[] = [
       { q: 'Which Tenways for a long commute?', a: 'The AGO Air, for its 562 Wh battery and its gears. At 15 Wh a mile that is about 37 miles, enough for a week of short trips or two days of long ones. The CGO bikes have 360 to 374 Wh, and a single gear that tires you on a long ride into the wind.' },
     ],
     body: (h) => `<h2>Two comparisons already written</h2>
-<p>Between the two step-through bikes, we have set out the case in ${h.a('tenways-ago-t-vs-ago-air', 'AGO T or AGO Air')}: the belt costs £500 and four kilos. Against another brand at the same price, see ${h.a('tenways-cgo009-vs-engwe-n1-pro', 'CGO009 or Engwe N1 Pro')}. The ${h.a('tenways-cgo600-pro', 'CGO600 Pro')} has its own page.</p>
+<p>Between the two step-through bikes, we have set out the case in ${h.a('tenways-ago-t-vs-ago-air', 'AGO T or AGO Air')}: the belt costs £500 and four kilos. Against another brand, see ${h.a('tenways-cgo009-vs-engwe-n1-pro', 'CGO009 or Engwe N1 Pro')}. The ${h.a('tenways-cgo600-pro', 'CGO600 Pro')} has its own page.</p>
 <h2>List price and offers</h2>
 <p>On 13 December 2026 the CGO600 Pro was on offer at £1,199. An offer is good news on the day you buy, and a poor basis for a comparison, so our tables keep the list price. With Cycle to Work, ask your provider whether it accepts a sale price from an online shop before you order the voucher. And remember the fee at the end: HMRC's value is a share of the original price of the bike, not of what it is worth to you.</p>`,
   }),

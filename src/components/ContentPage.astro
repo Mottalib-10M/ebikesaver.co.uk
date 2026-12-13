@@ -36,7 +36,7 @@ const v = page.velo ? velo(page.velo) : null;
 const duel = page.duel?.map(velo);
 const hrefs = Object.fromEntries((page.vue === 'comparer' ? VELOS_BRUTS : duel ?? []).map((b) => [b.slug, hrefVelo(b)]));
 const calc = route('cycle-to-work-calculator', lang), comparer = route('compare-electric-bikes', lang);
-const bikes = page.vue === 'catalogue' ? VELOS_BRUTS : page.grille ? VELOS_BRUTS.filter((b) => (!page.grille!.cat || b.category === page.grille!.cat) && (!page.grille!.brand || b.brand === page.grille!.brand) && (!page.grille!.max || (b.offerGBP ?? b.priceGBP) <= page.grille!.max)) : null;
+const bikes = page.vue === 'catalogue' ? VELOS_BRUTS : page.grille ? VELOS_BRUTS.filter((b) => (!page.grille!.cat || b.category === page.grille!.cat) && (!page.grille!.brand || b.brand === page.grille!.brand) && (!page.grille!.max || (!b.priceSeen && (b.offerGBP ?? b.priceGBP) <= page.grille!.max))) : null;
 const sesDuels = PAGES.filter((p) => p.duel && (v ? p.duel.includes(v.slug) : page.grille?.brand ? p.duel.some((s) => velo(s).brand === page.grille!.brand) : page.grille?.cat && p.duel.every((s) => velo(s).category === page.grille!.cat)));
 const autresDuels = duel ? PAGES.filter((p) => p.duel && p.id !== page.id).sort((a, b) => Number(velo(b.duel![0]).category === duel[0].category) - Number(velo(a.duel![0]).category === duel[0].category)).slice(0, 3) : [];
 const ecrits = Object.fromEntries(PAGES.filter((p) => p.duel).map((p) => [[...p.duel!].sort().join('|'), route(p.id, lang)]));
@@ -45,7 +45,7 @@ const voisins = page.grille?.cat && bikes && sesDuels.length < 3 ? [...bikes].so
 const points = v ? rangs(v) : [];
 const jsonLd = [articleSchema({ title: x.h1, description: x.description, path, lang }), webPageSchema({ name: x.h1, description: x.description, path, lang }), breadcrumbSchema([{ name: ui.breadcrumbHome, path: route('home', lang) }, { name: x.nav, path }])];
 if (page.outil || page.vue) jsonLd.push(webApplicationSchema({ name: x.h1, description: x.description, path, lang }));
-if (v) jsonLd.push(JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: nomVelo(v), brand: { '@type': 'Brand', name: v.brand }, image: `${SITE_URL}${photoVelo(v)}`, offers: { '@type': 'Offer', price: v.priceGBP, priceCurrency: 'GBP', url: v.specUrl } }));
+if (v) jsonLd.push(JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: nomVelo(v), brand: { '@type': 'Brand', name: v.brand }, image: `${SITE_URL}${photoVelo(v)}`, ...(v.priceSeen ? {} : { offers: { '@type': 'Offer', price: v.priceGBP, priceCurrency: 'GBP', url: v.specUrl } }) }));
 if (faqs.length) jsonLd.push(faqSchema(faqs, lang));
 const related = page.related.filter((id) => ROUTES.some((r) => r.id === id)).map((id) => ({ href: route(id, lang), name: label(id, lang), description: pageById(id)?.[lang].card ?? '' }));
 const sources = [...page.sources.map((k) => ({ name: SOURCES[k].label, url: SOURCES[k].url })), ...[...(v ? [v] : []), ...(duel ?? [])].map((b) => ({ name: `${nomVelo(b)}: ${b.priceSource} (read on ${H.date(b.specRead)})`, url: b.specUrl }))];
@@ -81,7 +81,7 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Which one for whom?</h2>
       <ul class="m-0 list-none space-y-2 p-0 text-navy-900">{duel.map((b, i) => <li><a href={hrefs[b.slug]} class="font-semibold text-accent-700 underline">{nomVelo(b)}</a>: {page.pour![i]}</li>)}</ul>
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
-      <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan. Kept: hire extended to year 4, then {H.pc(H.P.c2w.rachat.plus500[4])} of the price.</p>
+      <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan{duel.some((b) => b.priceSeen) && `, at the prices shown above, one of them seen in ${duel.find((b) => b.priceSeen)!.priceSeen}`}. Kept: hire extended to year 4, then {H.pc(H.P.c2w.rachat.plus500[4])} of the price.</p>
       <div class="leads wins">{duel.map((b, i) => <div class:list={[{ 'win-b': i === 1 }]}><small>{nomVelo(b)}</small><strong>{gbpRond(coutC2W(b).rendu)} handed back</strong><span>{gbpRond(coutC2W(b).garde)} if you keep it, fee included. <a href={`${calc}?prix=${b.priceGBP}`} data-lien-outil class="underline">With my salary</a></span></div>)}</div>
       <p class="mt-4"><a href={`${comparer}?a=${duel[0].slug}&b=${duel[1].slug}`} class="font-semibold text-accent-700 underline">Change one of the two bikes</a></p>
     </>)}
