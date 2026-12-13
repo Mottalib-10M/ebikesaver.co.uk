@@ -19,7 +19,7 @@ const PAS = 24;
     <button type="button" class="filters-open" aria-expanded="false" data-open>Filters<span data-count-on></span></button>
     <div class="filters-more">
       {marques.length > 3 && <label>Brand<select data-f="brand"><option value="">All brands</option>{marques.map((m) => <option value={m}>{m}</option>)}</select></label>}
-      {cats.length > 1 && <label>Type<select data-f="cat"><option value="">All types</option>{cats.map((c) => <option value={c}>{CATEGORIE_NOM[c]}</option>)}</select></label>}
+      {cats.length > 1 && <label class="f-type">Type<select data-f="cat"><option value="">All types</option>{cats.map((c) => <option value={c}>{CATEGORIE_NOM[c]}</option>)}</select></label>}
       {prix.length > 0 && <label>Maximum price<select data-f="price"><option value="">Any price</option>{prix.map((g) => <option value={g}>{`£${g.toLocaleString('en-GB')}`}</option>)}</select></label>}
       {accus.length > 0 && <label>Battery from<select data-f="battery"><option value="">Any size</option>{accus.map((g) => <option value={g}>{g} Wh</option>)}</select></label>}
       {full && <label>Frame<select data-f="low"><option value="">Any frame</option><option value="1">Low, easy to step over</option></select></label>}
