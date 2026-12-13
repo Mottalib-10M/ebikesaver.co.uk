@@ -41,7 +41,7 @@ const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh}
       <div><small>Keep it, higher rate (£60,000)</small><strong>{gbpRond(haut.garde)}</strong></div>
       <div><small>One full charge</small><strong>{v.batteryWh ? `${Math.round(coutCharge(v.batteryWh))}p` : VIDE}</strong></div>
     </div>
-    <p class="m-0 text-sm">Example, not your result: {gbpRond(S)} a year in England, no student loan, {c.duree} payments ({gbpRond(c.mois)} a month less take-home pay). Kept: the hire is extended to year 4 without more payments, then you pay HMRC's value, {P.c2w.rachat.plus500[4] * 100}% of the price. Electricity at the price cap, {P.energie.elec}p a kWh.</p>
+    <p class="m-0 text-sm">Example, not your result: {gbpRond(S)} a year in England, no student loan, {c.duree} payments ({gbpRond(c.mois)} a month less take-home pay). Kept: the hire is extended to year 4 without more payments, then you pay HMRC's value, {Math.round(P.c2w.rachat.plus500[4] * 1000) / 10}% of the price. Electricity at the price cap, {P.energie.elec}p a kWh.</p>
     <a href={calc} data-lien-outil class="btn mt-2">Use my own salary</a>
   </div>
 </section>
