@@ -173,7 +173,7 @@ main [data-outil] :is(p,span,small,strong,a,label,li,dt,dd,h2,h3,summary):not([d
 main [data-outil][data-chrome] :is(p,label,span,h2,h3,li,dt,dd,td,th,legend,small,strong):not([class*="bg-accent-5"]):not([class*="bg-accent-6"]):not([class*="bg-accent-7"]):not([class*="text-white"]) { color:#0F172A !important; }
 main [data-outil] :is([class*="text-navy-4"],[class*="text-navy-5"],[class*="text-gray-4"],[class*="text-gray-5"],[class*="text-slate-4"],[class*="text-slate-5"]) { color:#334155 !important; }
 /* Chiffres-résultats grands, dans l'accent, sur fond teinté */
-main [aria-live] :is([class*="text-2xl"],[class*="text-3xl"],[class*="text-4xl"]):not([class*="text-white"]), main [data-resultat] :is([class*="text-2xl"],[class*="text-3xl"]) { font-size:2.1rem !important; line-height:1.15 !important; color:#012169 !important; background:#EEF1F4; border-radius:8px; padding:.05em .3em; }
+main [aria-live] :is([class*="text-2xl"],[class*="text-3xl"],[class*="text-4xl"]):not([class*="text-white"]), main [data-resultat] :is([class*="text-2xl"],[class*="text-3xl"]) { font-size:2.1rem !important; line-height:1.15 !important; color:#012169 !important; background:#EEF1F4; border-radius:8px; padding:.05em 0; }
 /* Sections alternées blanc / teinte */
 /* le simulateur a quitté la colonne (bandeau) : parité des div inversée pour garder la même alternance */
 main:has([data-outil]) [data-bandeau] + div:not(:has(> article)) > :is(div:nth-of-type(even),section:nth-of-type(odd)), main:has([data-outil]) [data-bandeau] + div > article > :is(div:nth-of-type(even),section:nth-of-type(odd)) { background:#DDE2E9; box-shadow:0 0 0 100vmax #DDE2E9; clip-path:inset(0 -100vmax); padding-top:1.5rem; padding-bottom:1.5rem; }
@@ -277,14 +277,29 @@ main [data-modeles] li > a, main [data-modeles] li > a * { text-decoration:none 
   .sheet-c2w { border-left: 4px solid #012169; background: #EEF1F4; padding: 12px 14px; } .sheet-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 0; } .sheet-two small { display: block; font-size: 14px; } .sheet-two strong { font-size: 26px; line-height: 1.2; color: #012169; font-variant-numeric: tabular-nums; }
   .home-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; background: #fff; color: #0F172A; padding: 16px; margin-bottom: 18px; border-radius: 12px; }
   .filters[hidden] { display: none; }
+  /* Balance: two or three cards share the whole row; a single one (after filtering too) becomes a wide card. */
+  .bike-plus { margin: 12px 0 0; padding: 0 10px 8px; font-size: 15px; } .bike-plus > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; border-top: 1px solid #CBD5E1; padding: 7px 0; } .bike-plus dt { color: #475569; } .bike-plus dd { margin: 0; font-weight: 600; }
+  @media (min-width: 901px) { :is(.bikes, .duels):has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bikes:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .bikes:not(:has(> .bike:not([hidden]) ~ .bike:not([hidden]))), .duels:has(> :only-child) { grid-template-columns: minmax(0, 1fr) !important; }
+  @media (min-width: 561px) {
+    .bikes:not(:has(> .bike:not([hidden]) ~ .bike:not([hidden]))) > .bike:not([hidden]) {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto) 1fr; column-gap: 20px; padding: 0; background: #F4F6F8;
+      > * { grid-column: 2; } > img { grid-area: 1 / 1 / -1 / 2; height: 100%; }
+      > .bike-brand { align-self: end; } > .bike-name, > .bike-price { font-size: 28px; } > .bike-facts { font-size: 17px; }
+    }
+    .duels > .duel-card:only-child {
+      display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: 1fr 1fr; background: #F4F6F8;
+      > .duel-photos { grid-row: 1 / -1; background: #F4F6F8; } > strong { align-self: end; padding: 12px 24px 4px; font-size: 26px; } > small { padding: 4px 24px 12px; font-size: 17px; }
+    }
+  }
   .aides { list-style: none; margin: 0 0 12px; padding: 0; } .aides li { border-bottom: 1px solid #CBD5E1; padding: 10px 0; } .aides a { color: #012169; text-decoration: underline; } .aides span { display: block; color: #334155; font-size: 15px; }
   .home-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .home-doors a { display: block; border-radius: 8px; background: #012169; color: #fff !important; padding: 12px 14px; text-decoration: none; } .home-doors a:hover { background: #000F3D; } .home-doors strong { display: block; font-size: 18px; line-height: 1.25; } .home-doors span { display: block; font-size: 14px; line-height: 1.35; margin-top: 2px; }
   .home-row { padding: 26px 0; } .home-end { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; } @media (max-width: 900px) { .home-end { grid-template-columns: minmax(0, 1fr); } }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips a { border: 1px solid #64748B; border-radius: 8px; padding: 6px 12px; font-size: 15px; font-weight: 600; color: #012169 !important; text-decoration: none; background: #fff; } .chips a:hover { background: #EEF1F4; }
   @media (max-width: 900px) { .sheet-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bikes, .needs, .duels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sheet { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
   @media (max-width: 560px) {
-    .bikes, .needs { gap: 16px 12px; } .duels { grid-template-columns: minmax(0, 1fr); }
-    .bike-brand, .bike-name, .bike-price, .bike-facts, .bike-more, .bike-data { padding-left: 4px; padding-right: 4px; } .bike-name { font-size: 17px; } .bike-price { font-size: 19px; } .bike-facts { gap: 0 8px; font-size: 13px; }
+    .bikes, .needs { gap: 16px 12px; } .duels { grid-template-columns: minmax(0, 1fr); } .bikes:has(> :nth-child(3):last-child) > :last-child { grid-column: 1 / -1; }
+    .bike-brand, .bike-name, .bike-price, .bike-facts, .bike-more, .bike-data, .bike-plus { padding-left: 4px; padding-right: 4px; } .bike-name { font-size: 17px; } .bike-price { font-size: 19px; } .bike-facts { gap: 0 8px; font-size: 13px; }
     .filters label, .filters .f-wide { flex: 1 1 100%; } .filters .btn { width: 100%; }
     .filters-open { display: block; width: 100%; min-height: 46px; border: 1px solid #64748B; border-radius: 8px; background: #fff; padding: 0 12px; text-align: left; font: inherit; font-size: 16px; font-weight: 700; color: #0F172A; } .filters-open::after { content: '+'; float: right; } .filters-open[aria-expanded='true']::after { content: '−'; }
     .filters-more { display: none; } .filters-open[aria-expanded='true'] + .filters-more { display: flex; flex-direction: column; gap: 10px; width: 100%; } .filters .filters-more label { flex: none; }

@@ -41,6 +41,8 @@ const crumbAside = Astro.slots.has('crumb-aside') ? (await Astro.slots.render('c
 <html lang={LANG_TAGS[lang]}>
   <head>
     <meta charset="UTF-8" />
+    {/* A salary kept in a shared address must not reach Google as the referrer of the next page. */}
+    <meta name="referrer" content="strict-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
