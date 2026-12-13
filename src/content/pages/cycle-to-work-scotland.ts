@@ -5,8 +5,11 @@ export default defineGuide({
   id: 'cycle-to-work-scotland',
   group: 'c2w',
   order: 30,
-  outil: { mode: 'c2w', nation: 'ecosse' },
-  related: ['home', 'cycle-to-work-higher-rate', 'cycle-to-work-student-loan', 'electric-bike-laws-uk'],
+  cas: {
+    liste: (h) => [28000, 35000, 45000].map((s) => { const e = h.M.c2w({ prix: 2000, salaire: s, nation: 'ecosse' }), r = h.M.c2w({ prix: 2000, salaire: s }); return { titre: `£2,000 bike on ${h.gbp(s)}`, reponse: `You pay ${h.gbp(e.net)}`, detail: `${h.gbp(r.net)} in England` }; }),
+    outil: 'cycle-to-work-calculator', params: 'nation=ecosse&salaire=35000', texte: 'Work out my own bike, Scottish rates',
+  },
+  related: ['cycle-to-work-calculator', 'cycle-to-work-higher-rate', 'cycle-to-work-student-loan', 'electric-bike-laws-uk'],
   sources: ['taux', 'dftGuide', 'eim21667a'],
   en: {
     slug: 'cycle-to-work-scotland',
@@ -15,7 +18,7 @@ export default defineGuide({
     title: 'Cycle to Work Scotland 2026-27: Saving at Scottish Tax Rates',
     description: 'Cycle to Work in Scotland: the saving at the six Scottish income tax rates for 2026-27, from 19% to 48%, plus National Insurance and the Plan 4 student loan.',
     h1: 'Cycle to Work in Scotland: the saving at Scottish rates',
-    intro: () => `For Cycle to Work in Scotland, the calculator is set to the Scottish income tax bands. Type the price and your salary; National Insurance and the student loan are the same as in the rest of the UK.`,
+    intro: () => `For Cycle to Work in Scotland, the saving follows the Scottish income tax bands, while National Insurance is the same as in the rest of the UK. Three salaries worked out below, before any fee to keep the bike, then yours.`,
     resume: (h) => {
       const s = h.M.c2w({ prix: EX(h).prix, salaire: 45000, nation: 'ecosse' }); const e = h.M.c2w({ prix: EX(h).prix, salaire: 45000 });
       return `If you live in Scotland you pay Scottish income tax, at the rates the Scottish Parliament sets, while National Insurance follows UK rules. In ${h.P.taxYear} there are six bands, and the 42% higher rate begins at ${h.gbp(h.P.impot.pa + (h.P.impot.ecosse[2][0] as number) + 1)} of pay, against ${h.gbp(h.P.ni.uel + 1)} in England. Between those two figures a Scottish taxpayer pays 42% income tax and still ${h.pc(h.P.ni.taux)} National Insurance on the last pound earned: 50% in all. That is the bracket where the Cycle to Work scheme pays best anywhere in the UK below six figures. A ${h.gbp(EX(h).prix)} e-bike on ${h.gbp(45000)} costs ${h.gbp(s.net)} in Scotland and ${h.gbp(e.net)} in England. Lower down, the 21% intermediate rate gives 29% with National Insurance, a point more than the English basic rate; the 19% starter and 20% basic rates give slightly less.`;

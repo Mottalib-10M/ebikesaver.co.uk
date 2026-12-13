@@ -207,7 +207,7 @@ const crumbAside = Astro.slots.has('crumb-aside') ? (await Astro.slots.render('c
             <p>{ui.asOf} {YEAR}, {ui.lastUpdated} <time datetime={LAST_UPDATED}>{displayDate(LAST_UPDATED, LANG_TAGS[lang])}</time></p>
             <p>&copy; {new Date().getFullYear()} {SITE_NAMES[lang]}. {ui.footerDisclaimer}</p>
             {/* Attribution des photos libres (check-droits d, 2026-12-12) : auteurs et licences Commons, recadrage par l'éditeur. */}
-            <p data-attribution>Bike photos: Wikimedia Commons, by Matti Blume, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license nofollow noopener" class="underline">CC BY-SA 4.0</a>, cropped and resized by Radif Partners; credit under each photo.</p>
+            <p data-attribution>Bike photos: Wikimedia Commons and Flickr, by Matti Blume, TaipeiCyclist and others, licences <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license nofollow noopener" class="underline">CC BY-SA 4.0</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license nofollow noopener" class="underline">CC BY 4.0</a> and <a href="https://creativecommons.org/licenses/by/2.0/" rel="license nofollow noopener" class="underline">CC BY 2.0</a>, cropped and resized by Radif Partners; the author of each photo is named on the bike's card or sheet.</p>
             {(GA4_ID || CLARITY_ID) && CONSENT_MODE !== 'none' && <p><button type="button" data-consent-manage class="underline hover:text-navy-900">{consentStrings(lang).manage}</button></p>}
           </div>
         </div>

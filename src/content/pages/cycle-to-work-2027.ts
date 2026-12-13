@@ -6,7 +6,7 @@ export default defineGuide({
   group: 'c2w',
   order: 70,
   outil: { mode: 'regles', futur: true },
-  related: ['home', 'cycle-to-work-scheme', 'cycle-to-work-scotland', 'cycle-to-work-higher-rate'],
+  related: ['cycle-to-work-calculator', 'cycle-to-work-scheme', 'cycle-to-work-scotland', 'cycle-to-work-higher-rate'],
   sources: ['gel', 'smic2027', 'taux', 'dftGuide'],
   en: {
     slug: 'cycle-to-work-2027',
@@ -33,7 +33,7 @@ ${h.table(['Age band', `From ${h.date(h.P.smic.depuis)}`, `From ${h.date(N.depui
 <h2>Thresholds frozen to 2031</h2>
 <p>The freeze means that pay rises push more employees above ${h.gbp(h.P.ni.uel)} each year, into the band where the scheme saves 42%. It also means the 60% band between ${h.gbp(h.P.impot.taperDebut)} and ${h.gbp(125140)} stays where it is. Nothing in the policy paper touches the Cycle to Work exemption.</p>
 <h2>A hire that crosses 6 April</h2>
-<p>A twelve-month hire that starts in autumn 2026 runs into 2027-28. Because the rest-of-UK thresholds do not move, the saving is the same in both years. In Scotland, if the 2027-28 bands move, the part of the sacrifice after April will be taxed at the new rates. Our calculator uses ${h.P.taxYear} rates for the whole hire, which we will update when the Scottish Budget is published. Back to the ${h.a('home', 'calculator')} or the ${h.a('cycle-to-work-scheme', 'rules for 2026-27')}. Example used: ${h.gbp(EX(h).salaire)}.</p>`;
+<p>A twelve-month hire that starts in autumn 2026 runs into 2027-28. Because the rest-of-UK thresholds do not move, the saving is the same in both years. In Scotland, if the 2027-28 bands move, the part of the sacrifice after April will be taxed at the new rates. Our calculator uses ${h.P.taxYear} rates for the whole hire, which we will update when the Scottish Budget is published. Back to the ${h.a('cycle-to-work-calculator', 'calculator')} or the ${h.a('cycle-to-work-scheme', 'rules for 2026-27')}. Example used: ${h.gbp(EX(h).salaire)}.</p>`;
     },
   },
 });

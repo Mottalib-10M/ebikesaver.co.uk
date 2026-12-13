@@ -8,7 +8,6 @@ export default defineGuide({
   group: 'models',
   order: 30,
   velo: V.slug,
-  outil: { mode: 'c2w', prix: V.priceGBP!, modele: 'Specialized Turbo Levo 4 Alloy' },
   related: ['electric-mountain-bike', 'cycle-to-work-scheme', 'electric-bike-laws-uk', 'electric-bike-battery'],
   sources: ['taux', 'dftGuide', 'eapcFiche'],
   en: {
@@ -18,7 +17,7 @@ export default defineGuide({
     title: 'Specialized Turbo Levo 4 UK 2026: Price, 840 Wh, Cost',
     description: 'Specialized Turbo Levo 4 Alloy in the UK: £4,799 RRP, 840 Wh battery, 105 Nm motor, 150 mm travel, and whether an eMTB fits the Cycle to Work commuting rule.',
     h1: 'Specialized Turbo Levo 4: price, and the commuting question',
-    intro: (h) => `For the Specialized Turbo Levo 4, the calculator holds the Alloy version's UK list price, ${h.gbp(V.priceGBP!)}. Read the commuting rule below before you ask for it on Cycle to Work.`,
+    intro: (h) => `The Specialized Turbo Levo 4 starts at ${h.gbp(V.priceGBP)} on Specialized's UK site, for the Alloy version. Read the commuting rule below before you ask for it on Cycle to Work.`,
     resume: (h) => {
       const r = h.M.c2w({ prix: V.priceGBP!, salaire: 60000 });
       return `The Turbo Levo is Specialized's full-suspension electric mountain bike, now in its fourth generation. The Alloy version is listed at ${h.gbp(V.priceGBP!)} on Specialized's UK site, and was on sale at £4,079 on the day we read it. It has the Specialized 3.1 motor with ${V.torqueNm} Nm of torque, an ${V.batteryWh} Wh battery inside the frame, 150 mm of rear travel and mixed wheels, 29-inch at the front and 27.5-inch at the back. Specialized quotes a peak of 810 W; UK law judges an e-bike on its continuous rated power, ${h.P.eapc.watts} W at most, and on help that stops at ${h.P.eapc.mph} mph, figures the page we read does not print. On Cycle to Work a higher rate taxpayer on ${h.gbp(60000)} would pay about ${h.gbp(r.net)} for it over twelve months. The catch is the scheme's purpose: at least half the bike's use should be for journeys to work, which is a hard case to make for a bike built for trail centres.`;

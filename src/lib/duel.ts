@@ -1,0 +1,63 @@
+/** Two bikes side by side: same function for the written duels (build) and "your own duel" (browser). A criterion is
+ *  decided only when both figures are published; under 5% apart nobody leads, except on price. */
+import { VELOS_BRUTS, CATEGORIE_NOM, EAPC_TEXTE, type Velo } from './velos';
+
+const n = (x: number, d = 0) => x.toLocaleString('en-GB', { maximumFractionDigits: d });
+export const VIDE = 'not published';
+/** What the maximum total weight leaves for rider and luggage. */
+export const charge = (v: Velo) => (v.maxKg && v.weightKg ? Math.round(v.maxKg - v.weightKg) : null);
+
+export function donnees(v: Velo): Array<[string, string]> {
+  return [
+    ['UK price', `£${n(v.priceGBP)}${v.offerGBP ? ` (on offer at £${n(v.offerGBP)} when read)` : ''}`],
+    ['Type', CATEGORIE_NOM[v.category] + (v.lowStep ? ', low frame' : '')],
+    ['Motor', v.motor],
+    ['Torque', v.torqueNm ? `${v.torqueNm} Nm` : VIDE],
+    ['Battery', v.batteryWh ? `${n(v.batteryWh)} Wh${v.batteryMaxWh ? `, up to ${n(v.batteryMaxWh)} Wh with options` : ''}` : VIDE],
+    ['Range claimed, best case', v.rangeMiles ? `${v.rangeMiles} miles${v.rangeWh !== v.batteryWh && v.rangeWh ? ` with ${n(v.rangeWh)} Wh` : ''}` : VIDE],
+    ['Weight', v.weightKg ? `${n(v.weightKg, 1)} kg${v.weightNote ? ` (${v.weightNote})` : ''}` : VIDE],
+    ['Maximum total weight', v.maxKg ? `${v.maxKg} kg` : VIDE],
+    ['Left for rider and luggage', charge(v) ? `${charge(v)} kg` : VIDE],
+    ['Gears', v.drive],
+    ['UK e-bike limits', EAPC_TEXTE[v.eapc]],
+  ];
+}
+
+interface Critere { id: string; nom: string; titre: string; unite: string; bas: boolean; d?: number; val: (v: Velo) => number | null; pour: string }
+const CRITERES: Critere[] = [
+  { id: 'price', nom: 'Price', titre: 'Cheaper', unite: '£', bas: true, val: (v) => v.priceGBP, pour: 'price comes first' },
+  { id: 'battery', nom: 'Battery', titre: 'Bigger battery', unite: 'Wh', bas: false, val: (v) => v.batteryWh, pour: 'you want fewer charges' },
+  { id: 'weight', nom: 'Weight', titre: 'Lighter', unite: 'kg', bas: true, d: 1, val: (v) => v.weightKg, pour: 'you lift or carry the bike' },
+  { id: 'torque', nom: 'Torque', titre: 'Stronger on hills', unite: 'Nm', bas: false, val: (v) => v.torqueNm, pour: 'your route is hilly or loaded' },
+  { id: 'load', nom: 'Load', titre: 'Carries more', unite: 'kg', bas: false, val: charge, pour: 'you carry heavy loads' },
+];
+const ecrit = (c: Critere, x: number) => (c.id === 'price' ? `£${n(x)}` : `${n(x, c.d ?? 0)} ${c.unite}`);
+
+export interface Avance { id: string; titre: string; v: Velo; detail: string; pour: string }
+export function avances(a: Velo, b: Velo): Avance[] {
+  return CRITERES.flatMap((c) => {
+    const x = c.val(a), y = c.val(b);
+    if (!x || !y || x === y || (c.id !== 'price' && Math.max(x, y) / Math.min(x, y) < 1.05)) return [];
+    const premier = (x < y) === c.bas, [g, p] = premier ? [x, y] : [y, x];
+    return [{ id: c.id, titre: c.titre, v: premier ? a : b, detail: c.id === 'price' ? `${ecrit(c, p - g)} less` : `${ecrit(c, g)} against ${ecrit(c, p)}`, pour: c.pour }];
+  });
+}
+/** Figures that decide nothing: level, or missing on one side. */
+export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.val(a) && c.val(b) ? 'about level' : 'not published for both'})`);
+export const pourQui = (v: Velo, autre: Velo) => {
+  const l = avances(v, autre).filter((x) => x.v.slug === v.slug).map((x) => x.pour);
+  return l.length ? `if ${l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]}.` : 'leads on none of these figures; a test ride and the fit decide.';
+};
+/** Strong and weak points: top or bottom third among the bikes of the same type that publish the figure (four at least). */
+export function rangs(v: Velo): Array<{ bon: boolean; texte: string }> {
+  const groupe = VELOS_BRUTS.filter((x) => x.category === v.category);
+  return CRITERES.flatMap((c) => {
+    const x = c.val(v), tous = groupe.map(c.val).filter((y): y is number => !!y);
+    if (!x || tous.length < 4) return [];
+    const rang = 1 + tous.filter((y) => (c.bas ? y < x : y > x)).length, tiers = Math.ceil(tous.length / 3);
+    if (rang > tiers && rang <= tous.length - tiers) return [];
+    return [{ bon: rang <= tiers, texte: `${c.nom}: ${ecrit(c, x)}, ${c.bas ? (c.id === 'price' ? 'cheapest first' : 'lightest first') : 'highest first'} no. ${rang} of ${tous.length}` }];
+  });
+}
+/** Closest bikes: same type, then nearest price. */
+export const proches = (v: Velo) => VELOS_BRUTS.filter((x) => x.slug !== v.slug).sort((a, b) => Number(a.category !== v.category) - Number(b.category !== v.category) || Math.abs(a.priceGBP - v.priceGBP) - Math.abs(b.priceGBP - v.priceGBP));

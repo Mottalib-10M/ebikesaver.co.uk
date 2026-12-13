@@ -5,7 +5,7 @@ export default defineGuide({
   group: 'rules',
   order: 10,
   outil: { mode: 'eapc' },
-  related: ['e-bike-throttle-uk', 'electric-bike-conversion-kit', 'electric-bike-insurance', 'home'],
+  related: ['e-bike-throttle-uk', 'electric-bike-conversion-kit', 'electric-bike-insurance', 'cycle-to-work-calculator'],
   sources: ['eapcFiche', 'eapcRegles', 'nidirect', 'dftGuide'],
   en: {
     slug: 'electric-bike-laws-uk',
@@ -28,7 +28,7 @@ ${h.table(['Condition', 'EAPC (a bicycle in law)', 'Otherwise'], [['Motor, conti
 <h2>Where the law comes from</h2>
 <p>The definition is in the Electrically Assisted Pedal Cycles Regulations 1983, amended in 2015 to the European limits of 250 W and 25 km/h. The Department for Transport information sheet, updated on ${h.date('2024-12-10')}, also lists the plate the bike should carry: the maker's name, the rated output of the motor and the battery's nominal voltage, or, without a plate, a durable marking with the maker, the output and the top speed. Brakes, lights and reflectors follow the Pedal Cycles (Construction and Use) Regulations and the lighting rules for ordinary bikes.</p>
 <h2>Bikes that fail, and why it matters</h2>
-<p>Some bikes sold online are advertised with motors above 250 W, throttles that work at any speed, or a mode that lifts the 15.5 mph cut-off. The Department for Transport treats an "off-road" mode as not complying with the regulations. Ridden on a public road, such a bike is an unregistered, untaxed and uninsured motor vehicle, and the rider can be prosecuted for driving without a licence or insurance. It also cannot be bought through the ${h.a('home', 'Cycle to Work scheme')}, which only covers cycles. The ${h.a('e-bike-throttle-uk', 'throttle page')} explains the approval route, and the ${h.a('electric-bike-conversion-kit', 'conversion kit page')} how the same limits apply to a kit.</p>
+<p>Some bikes sold online are advertised with motors above 250 W, throttles that work at any speed, or a mode that lifts the 15.5 mph cut-off. The Department for Transport treats an "off-road" mode as not complying with the regulations. Ridden on a public road, such a bike is an unregistered, untaxed and uninsured motor vehicle, and the rider can be prosecuted for driving without a licence or insurance. It also cannot be bought through the ${h.a('cycle-to-work-calculator', 'Cycle to Work scheme')}, which only covers cycles. The ${h.a('e-bike-throttle-uk', 'throttle page')} explains the approval route, and the ${h.a('electric-bike-conversion-kit', 'conversion kit page')} how the same limits apply to a kit.</p>
 <h2>Northern Ireland</h2>
 <p>The Department for Transport information sheet covers Great Britain only and sends Northern Ireland readers to the Department for Infrastructure. nidirect sets out the same conditions: over 14, 250 W, 15.5 mph, pedals; no licence, registration or insurance for a compliant bike; a type approval for a bike that moves without pedalling.</p>`,
   },

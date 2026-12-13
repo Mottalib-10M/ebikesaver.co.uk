@@ -4,7 +4,10 @@ export default defineGuide({
   id: 'electric-bike-conversion-kit',
   group: 'rules',
   order: 30,
-  outil: { mode: 'eapc', accel: 'marche' },
+  cas: {
+    liste: (h) => [{ titre: `Kit rated ${h.P.eapc.watts} W, help to ${h.P.eapc.mph} mph`, reponse: 'Still a bicycle', detail: 'no licence, tax or insurance' }, { titre: 'Kit rated 500 W or 1,000 W', reponse: 'A motor vehicle', detail: 'even if you never use full power' }, { titre: 'Kit with an off-road mode', reponse: 'A motor vehicle', detail: 'the limit must not be removable' }],
+    outil: 'electric-bike-laws-uk', params: 'throttle=marche', texte: 'Check my kit',
+  },
   related: ['electric-bike-laws-uk', 'e-bike-throttle-uk', 'electric-bike-insurance', 'cheap-electric-bike'],
   sources: ['eapcFiche', 'eapcRegles', 'lfb', 'dftGuide'],
   en: {
@@ -14,7 +17,7 @@ export default defineGuide({
     title: 'Electric Bike Conversion Kit UK 2026: Legal and Safe?',
     description: 'Electric bike conversion kits in the UK: the converted bike must meet the EAPC limits of 250 W and 15.5 mph, throttle traps, and battery fire warnings.',
     h1: 'Electric bike conversion kits: legal, and safe?',
-    intro: () => `Under the rules, a bike with an electric bike conversion kit is judged like any e-bike. Type the kit's rated power, its cut-off speed and its throttle; the checker tells you what the bike becomes in law.`,
+    intro: () => `Under the rules, a bike with an electric bike conversion kit is judged like any e-bike. Its rated power, its cut-off speed and its throttle decide what the bike becomes in law.`,
     resume: (h) => `A conversion kit adds a motor, a battery and a controller to a bicycle you already own, in a front or rear wheel or at the pedals. It is a cheaper way to an e-bike, and it keeps a frame you like. The law does not treat kits differently: once fitted, the bike is an electrically assisted pedal cycle only if it meets the same conditions as a factory e-bike, a motor of ${h.P.eapc.watts} W continuous rated power at most and help that stops at ${h.P.eapc.mph} mph, with pedals that propel it. Kits sold with stronger motors, or with a throttle that drives the bike above walking pace, turn the bike into a motor vehicle unless it is approved, with registration, insurance and a licence. The London Fire Brigade adds a safety warning: conversion kits can increase the risk of battery fires if they are poorly installed or use incompatible components. Fit a kit whose battery and charger come from the same maker, have it installed by someone who knows the bike, and check the brakes can stop the extra weight and speed.`,
     faqs: (h) => [
       { q: 'Is a conversion kit legal in the UK?', a: `Yes if the converted bike meets the EAPC rules: ${h.P.eapc.watts} W rated, help stopping at ${h.P.eapc.mph} mph, pedals, no throttle beyond ${h.P.eapc.aideMarche} mph unless approved. The same applies to a kit bought abroad: the UK rules decide, whatever the kit was sold for.` },

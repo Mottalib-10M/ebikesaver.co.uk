@@ -12,19 +12,15 @@ import { REPLI, Chevron } from '../calc/MiniSim';
 import * as M from '../../lib/engine/velo';
 import type { Nation, Pret, Accel, Bande } from '../../lib/engine/velo';
 import { P } from '../../lib/engine/params';
-import { VELOS, WH_MILE, type Categorie } from '../../lib/velos';
+import { VELOS, WH_MILE } from '../../lib/velos';
 import { SOURCES } from '../../lib/helpers';
 import { readParams, updateURL } from '../../lib/url-state';
 
 export type Mode = 'c2w' | 'regles' | 'rachat' | 'reste' | 'budget' | 'eapc' | 'trajet' | 'charge' | 'autonomie' | 'assurance';
 export interface Opts {
   mode: Mode;
-  /** Price fixed by the page (a model sheet), and the model's name. */
-  prix?: number; modele?: string;
   /** Salary or nation given by the page (Scotland page, higher rate page). */
   salaire?: number; nation?: Nation; pret?: Pret;
-  /** Budget page: one category of bikes. */
-  categorie?: Categorie;
   /** EAPC page focus: the throttle question first. */
   accel?: Accel;
   /** Battery given by the page (model sheet). */
@@ -51,8 +47,8 @@ const BANDE_OPT = [{ value: 'a21', label: '21 or over' }, { value: 'a18', label:
 const src = (k: string, texte?: string) => (SOURCES[k] ? <a href={SOURCES[k].url} className="underline" target="_blank" rel="nofollow noopener noreferrer">{texte ?? SOURCES[k].label}</a> : null);
 const taxNote = <>Rates: {src('taux', `HMRC rates and thresholds for employers, ${P.taxYear}`)}. End-of-hire values: {src('eim21667a', 'HMRC EIM21667a')}.</>;
 
-export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: salPage, nation: nationPage, pret: pretPage, categorie, accel: accelPage = 'aucun', wh: whPage, transport = false, futur = false, methodHref, liens = {} }: Props) {
-  const [prix, setPrix] = useState<number>(prixPage ?? EX.prix);
+export default function VeloTool({ id, mode, salaire: salPage, nation: nationPage, pret: pretPage, accel: accelPage = 'aucun', wh: whPage, transport = false, futur = false, methodHref, liens = {} }: Props) {
+  const [prix, setPrix] = useState<number>(EX.prix);
   const [salaire, setSalaire] = useState<number>(salPage ?? EX.salaire);
   const [nation, setNation] = useState<Nation>(nationPage ?? (EX.nation as Nation));
   const [pret, setPret] = useState<Pret>(pretPage ?? (EX.pret as Pret));
@@ -83,17 +79,18 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
   const [elecP, setElecP] = useState<number>(P.energie.elec);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const t = (k: string) => setTouched((x) => (x[k] ? x : { ...x, [k]: true }));
-  const prixFixe = prixPage !== undefined && mode === 'c2w';
 
   useEffect(() => {
     const u = readParams(window.location.search);
     const s = Number(u.get('salaire')); if (s > 0 && s < 1e7 && salPage === undefined) setSalaire(s);
-    const p = Number(u.get('prix')); if (p > 0 && p < 1e6 && prixPage === undefined) setPrix(p);
+    const p = Number(u.get('prix')); if (p > 0 && p < 1e6) setPrix(p);
     const n = u.get('nation'); if ((n === 'ruk' || n === 'ecosse') && !nationPage) setNation(n);
+    const l = u.get('pret'); if (l && l in M.PRET_NOM) setPret(l as Pret);
+    const g = u.get('throttle'); if (g === 'marche' || g === 'complet') setAccel(g);
   }, []);
   useEffect(() => { if (['c2w', 'regles', 'rachat', 'reste', 'budget'].includes(mode)) updateURL({ salaire, prix, nation }); }, [salaire, prix, nation]);
 
-  const champPrix = prixFixe ? null : <NumberField id={`${id}-prix`} label="Bike and kit, VAT included" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} />;
+  const champPrix = <NumberField id={`${id}-prix`} label="Bike and kit, VAT included" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} />;
   const champSalaire = <NumberField id={`${id}-salaire`} label="Your yearly salary before tax" unit="£" value={salaire} onChange={(x) => { t('salaire'); setSalaire(x); }} min={0} max={500000} />;
   const champNation = <SelectField id={`${id}-nation`} label="You pay income tax in" value={nation} onChange={(x) => { t('nation'); setNation(x as Nation); }} options={NATION_OPT} />;
   const champPret = <SelectField id={`${id}-pret`} label="Student loan" value={pret} onChange={(x) => { t('pret'); setPret(x as Pret); }} options={PRET_OPT} help="Your plan is on your payslip." />;
@@ -116,8 +113,8 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     const r = M.c2w({ prix, salaire, nation, pret, pg: pg === 'oui', duree, rachatMois: Number(rachat) });
     const f = M.plancher({ salaire, mensuel: r.mensuel, heures, bande });
     const marginal = r.pct;
-    champs = [...(prixFixe ? [] : [{}]), {}, { options: NATION_OPT }, { options: PRET_OPT }, { options: DUREE_OPT }, { options: RACHAT_OPT }];
-    suppose = modele ? `Example for the ${modele} at ${gbp(prix)}, a £${n0(salaire)} salary in ${nation === 'ecosse' ? 'Scotland' : 'England'}` : `Example for a ${gbp(prix)} e-bike and a £${n0(salaire)} salary in ${nation === 'ecosse' ? 'Scotland' : 'England'}`;
+    champs = [{}, {}, { options: NATION_OPT }, { options: PRET_OPT }, { options: DUREE_OPT }, { options: RACHAT_OPT }];
+    suppose = `Example for a ${gbp(prix)} e-bike and a £${n0(salaire)} salary in ${nation === 'ecosse' ? 'Scotland' : 'England'}`;
     form = grille(<>
       {champPrix}{champSalaire}{champNation}{champPret}{champDuree}{champRachat}
       <details className="group sm:col-span-2"><summary className={REPLI}>Hours, age, postgraduate loan<Chevron /></summary>
@@ -203,9 +200,9 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     </>);
   } else if (mode === 'budget') {
     const max = M.prixMax(budget, { salaire, nation, pret, duree });
-    const liste = VELOS.filter((v) => (!categorie || v.categorie === categorie) && v.prix);
-    const dedans = liste.filter((v) => v.prix! <= max).sort((a, b) => b.prix! - a.prix!);
-    const moinsCher = [...liste].sort((a, b) => a.prix! - b.prix!)[0];
+    const liste = VELOS;
+    const dedans = liste.filter((v) => v.prix <= max).sort((a, b) => b.prix - a.prix);
+    const moinsCher = [...liste].sort((a, b) => a.prix - b.prix)[0];
     champs = [{}, {}, { options: NATION_OPT }, { options: PRET_OPT }];
     suppose = `Example for £${n0(budget)} you are ready to pay, on a £${n0(salaire)} salary`;
     form = grille(<>
@@ -215,10 +212,10 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
     result = (<>
       <Head label="Bike price that fits through Cycle to Work" value={gbp(max)} sub={`A ${gbp(max)} bike costs you about ${gbp(M.c2w({ prix: max, salaire, nation, pret, duree }).net)} once the tax and NI saving is counted, before any end-of-hire fee.`} />
       {dedans.length
-        ? <Rows rows={dedans.slice(0, 5).map((v) => [v.nom, `${gbp(v.prix!)}, you pay ${gbp(M.c2w({ prix: v.prix!, salaire, nation, pret, duree }).net)}`] as [string, string])} />
-        : <p data-aucun className="mt-3 text-sm text-navy-900">{moinsCher ? `None of the ${liste.length} model${liste.length === 1 ? '' : 's'} with a sheet on this site fits this budget yet. The cheapest, the ${moinsCher.nom}, would cost you about ${gbp(M.c2w({ prix: moinsCher.prix!, salaire, nation, pret, duree }).net)}.` : 'We have no model sheet of this type yet: the shop price above is what your budget buys.'}</p>}
+        ? <Rows rows={dedans.slice(0, 5).map((v) => [v.nom, `${gbp(v.prix)}, you pay ${gbp(M.c2w({ prix: v.prix, salaire, nation, pret, duree }).net)}`] as [string, string])} />
+        : <p data-aucun className="mt-3 text-sm text-navy-900">{`None of our ${liste.length} bikes fits this budget. The cheapest, the ${moinsCher.nom}, would cost you about ${gbp(M.c2w({ prix: moinsCher.prix, salaire, nation, pret, duree }).net)}.`}</p>}
       <EtapeSuivante texte="Prices are the makers' list prices on the day we read them; shops can charge less." lien={liens.c2w ? ['Your full cost, fee included', liens.c2w] : undefined} />
-      {details(<>{taxNote} Bike prices: each model's sheet names the maker's page and the date we read it.</>)}
+      {details(<>{taxNote} Bike prices: each card names its source and the date we read it.</>)}
     </>);
   } else if (mode === 'eapc' || mode === 'assurance') {
     const v = M.verifEapc({ watts, mph, pedales: pedales === 'oui', accel, approuve: approuve === 'oui', horsRoute: horsRoute === 'oui', age });
@@ -307,7 +304,7 @@ export default function VeloTool({ id, mode, prix: prixPage, modele, salaire: sa
       <Head label="Range on one charge" value={`${n0(miles)} miles`} sub={`Your commute of ${distance} miles each way: about ${Math.max(0, Math.floor(miles / (distance * 2)))} return trips a charge.`} />
       <Rows rows={[10, 15, 20, 25].map((w) => [`At ${w} Wh a mile`, `${n0(wh / w)} miles`] as [string, string])} />
       <EtapeSuivante texte="Lithium-ion batteries lose capacity with age and in the cold: plan on less range in winter." lien={liens.charge ? ['What a charge costs', liens.charge] : undefined} />
-      {details(<>Makers' range claims: each model sheet links to the maker's page.</>)}
+      {details(<>Makers' range claims: each bike's card links to the page we read.</>)}
     </>);
   }
   return <Shell id={id} lang="en" form={form} result={result} after={sources !== null ? blocSources(sources) : null} exemple={{ touched, suppose, champs }} empile={empile} />;

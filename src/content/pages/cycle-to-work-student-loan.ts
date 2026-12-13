@@ -5,8 +5,11 @@ export default defineGuide({
   id: 'cycle-to-work-student-loan',
   group: 'c2w',
   order: 50,
-  outil: { mode: 'c2w', pret: 'plan2' },
-  related: ['home', 'cycle-to-work-scotland', 'cycle-to-work-scheme', 'cycle-to-work-higher-rate'],
+  cas: {
+    liste: (h) => (['aucun', 'plan2', 'plan5'] as const).map((p) => { const r = h.M.c2w({ prix: 2000, salaire: 34000, pret: p }); return { titre: `£2,000 bike on £34,000, ${h.M.PRET_NOM[p].toLowerCase()}`, reponse: `You pay ${h.gbp(r.net)}`, detail: `${h.pc(r.pct)} saved` }; }),
+    outil: 'cycle-to-work-calculator', params: 'pret=plan2&salaire=34000', texte: 'Work out my own bike with my loan plan',
+  },
+  related: ['cycle-to-work-calculator', 'cycle-to-work-scotland', 'cycle-to-work-scheme', 'cycle-to-work-higher-rate'],
   sources: ['taux', 'sacrifice', 'dftGuide'],
   en: {
     slug: 'cycle-to-work-student-loan',
@@ -15,7 +18,7 @@ export default defineGuide({
     title: 'Cycle to Work and Student Loan 2026-27: the Extra 9% Saving',
     description: 'Cycle to Work with a student loan: above your plan threshold the sacrifice also cuts the 9% repayment, so a Plan 2 graduate on £32,000 saves 37% in all.',
     h1: 'Cycle to Work with a student loan: the extra 9%',
-    intro: () => `With Cycle to Work and a student loan, the calculator starts on Plan 2. Choose your plan: the 9% repayment is worked out on the same pay as National Insurance, so the sacrifice lowers it too.`,
+    intro: () => `With Cycle to Work and a student loan, the saving can be nine points larger. The 9% repayment is worked out on the same pay as National Insurance, so the sacrifice lowers it too.`,
     resume: (h) => {
       const a = h.M.c2w({ prix: EX(h).prix, salaire: EX(h).salaire, pret: 'plan2' });
       return `Student loan repayments are taken through payroll at 9% of the pay above your plan's threshold, on the same earnings as National Insurance. A salary sacrifice lowers those earnings, so if you earn above the threshold, each pound sacrificed also cuts the repayment by 9p. For a Plan 2 graduate on ${h.gbp(EX(h).salaire)}, a ${h.gbp(EX(h).prix)} e-bike saves 20% income tax, ${h.pc(h.P.ni.taux)} National Insurance and 9% of loan repayment: ${h.gbp(a.economie)} in all, ${h.pc(a.pct)} of the price, so the bike costs ${h.gbp(a.net)}. The thresholds in ${h.P.taxYear} are ${h.gbp(h.P.pretEtudiant.plan1.seuil)} for Plan 1, ${h.gbp(h.P.pretEtudiant.plan2.seuil)} for Plan 2, ${h.gbp(h.P.pretEtudiant.plan4.seuil)} for Plan 4 and ${h.gbp(h.P.pretEtudiant.plan5.seuil)} for Plan 5; a postgraduate loan adds 6% above ${h.gbp(h.P.pretEtudiant.pg.seuil)}. Whether paying less towards the loan is a real gain depends on whether you would ever repay it in full before it is written off.`;
@@ -31,6 +34,6 @@ ${tableSalaires(h, EX(h).prix, `A ${h.gbp(EX(h).prix)} e-bike, 12-month hire, En
 <h2>Thresholds compared</h2>
 ${h.table(['Plan', 'Threshold a year', 'Rate'], Object.values(h.P.pretEtudiant).map((p) => [p.nom, h.gbp(p.seuil), h.pc(p.taux)]), `Student loan repayment thresholds, ${h.P.taxYear}.`, ['l', 'r', 'r'])}
 <h2>Two employees, same bike</h2>
-<p>Amira earns ${h.gbp(34000)} in Leeds and repays a Plan 2 loan; Tom earns the same in York and has no loan. Both take a ${h.gbp(1800)} commuter e-bike over twelve months. Tom's bike costs ${h.gbp(h.M.c2w({ prix: 1800, salaire: 34000 }).net)}; Amira's ${h.gbp(h.M.c2w({ prix: 1800, salaire: 34000, pret: 'plan2' }).net)}, because her loan repayment drops by ${h.gbp(1800 * 0.09)} over the year. Whether that is a gain for her depends on the loan's future, not on the bike. Check the other conditions on the ${h.a('cycle-to-work-scheme', 'scheme rules page')}, and the full cost on the ${h.a('home', 'calculator')}.</p>`,
+<p>Amira earns ${h.gbp(34000)} in Leeds and repays a Plan 2 loan; Tom earns the same in York and has no loan. Both take a ${h.gbp(1800)} commuter e-bike over twelve months. Tom's bike costs ${h.gbp(h.M.c2w({ prix: 1800, salaire: 34000 }).net)}; Amira's ${h.gbp(h.M.c2w({ prix: 1800, salaire: 34000, pret: 'plan2' }).net)}, because her loan repayment drops by ${h.gbp(1800 * 0.09)} over the year. Whether that is a gain for her depends on the loan's future, not on the bike. Check the other conditions on the ${h.a('cycle-to-work-scheme', 'scheme rules page')}, and the full cost on the ${h.a('cycle-to-work-calculator', 'calculator')}.</p>`,
   },
 });

@@ -5,8 +5,11 @@ export default defineGuide({
   id: 'cycle-to-work-higher-rate',
   group: 'c2w',
   order: 40,
-  outil: { mode: 'c2w', salaire: 60000 },
-  related: ['home', 'cycle-to-work-scotland', 'cycle-to-work-ownership-fee', 'best-electric-bike'],
+  cas: {
+    liste: (h) => [60000, 110000, 140000].map((s) => { const r = h.M.c2w({ prix: 4000, salaire: s }); return { titre: `£4,000 bike on ${h.gbp(s)}`, reponse: `You pay ${h.gbp(r.net)}`, detail: `${h.pc(r.pct)} saved` }; }),
+    outil: 'cycle-to-work-calculator', params: 'salaire=60000', texte: 'Work out my own bike at the higher rate',
+  },
+  related: ['cycle-to-work-calculator', 'cycle-to-work-scotland', 'cycle-to-work-ownership-fee', 'best-electric-bike'],
   sources: ['taux', 'dftGuide', 'gel'],
   en: {
     slug: 'cycle-to-work-higher-rate',
@@ -15,7 +18,7 @@ export default defineGuide({
     title: 'Cycle to Work Higher Rate 2026-27: 42%, 47% and the 60% Band',
     description: 'Cycle to Work for higher and additional rate taxpayers: 42% or 47% saved, and 62% in the band from £100,000 to £125,140 where the Personal Allowance goes.',
     h1: 'Cycle to Work at the higher rate, and in the 60% band',
-    intro: () => `Cycle to Work at the higher rate: the calculator starts at a £60,000 salary. Try your own: between £100,000 and £125,140 each pound sacrificed also wins back Personal Allowance.`,
+    intro: () => `Cycle to Work at the higher rate: three salaries worked out below, before any fee to keep the bike. Between £100,000 and £125,140 each pound sacrificed also wins back Personal Allowance.`,
     resume: (h) => {
       const a = h.M.c2w({ prix: EX(h).prix, salaire: 60000 }); const b = h.M.c2w({ prix: EX(h).prix, salaire: 110000 }); const c = h.M.c2w({ prix: EX(h).prix, salaire: 150000 });
       return `Above ${h.gbp(h.P.ni.uel)} of pay, income tax is 40% and employee National Insurance only ${h.pc(h.P.ni.tauxHaut)}, so the Cycle to Work scheme saves ${h.pc(a.pct)} of the bike's price: a ${h.gbp(EX(h).prix)} e-bike costs ${h.gbp(a.net)}. Between ${h.gbp(h.P.impot.taperDebut)} and ${h.gbp(125140)}, the Personal Allowance is withdrawn at £1 for every £2 of income, so lowering your pay by £2 gives back £1 of tax-free allowance as well as the 40%. The marginal rate there is 60% of income tax plus ${h.pc(h.P.ni.tauxHaut)}: on ${h.gbp(110000)} the same bike costs ${h.gbp(b.net)}, ${h.pc(b.pct)} off. Above ${h.gbp(125140)} the additional rate of 45% applies and the saving is ${h.pc(c.pct)}. The thresholds are frozen until ${h.date(h.P.gel.jusqua)}, so more people drift into each band every year as pay rises. In Scotland the higher rate is 42% and starts far lower, which changes the sums for many professionals there.`;

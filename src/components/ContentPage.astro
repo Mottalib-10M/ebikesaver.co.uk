@@ -1,19 +1,26 @@
 ---
 /**
- * One page from `src/content/pages/`. Order (RECETTE §5, §9.3, §21): in the band, H1, the short answer and the
- * calculator; on a model sheet, the photo and the maker's figures; then the quotable block, the byline and the
- * background text folded in <Fond>. FAQ, related pages, sources and author box come from PageLayout (§7).
+ * One page from `src/content/`. Band: H1 and intro, with the calculator when the page has one. Then the page's own view:
+ * model sheet, duel, catalogue, photo grid or worked cases; the quotable block; the background text folded in <Fond>.
+ * FAQ, related pages, sources and author box come from PageLayout (§7).
  */
 import PageLayout from '../layouts/PageLayout.astro';
 import Clamp from './Clamp.astro';
 import Outil from './ps/Outil.astro';
-import FicheVelo from './FicheVelo.astro';
+import BikeSheet from './BikeSheet.astro';
+import BikeGrid from './BikeGrid.astro';
+import BikeCard from './BikeCard.astro';
+import DuelCard from './DuelCard.astro';
+import OwnDuel from './calc/OwnDuel';
+import { Ring, Leads, Table, Who, Sources } from './calc/Duel';
 import { route, ROUTES, type Locale } from '../i18n/routes';
 import { label } from '../i18n/nav';
 import { t } from '../i18n/ui';
-import { pageById } from '../lib/guides';
+import { pageById, PAGES } from '../lib/guides';
 import { helpers, SOURCES } from '../lib/helpers';
-import { velo } from '../lib/velos';
+import { velo, nomVelo, photoVelo, gbpRond, coutC2W, CATEGORIE_NOM, VELOS_BRUTS } from '../lib/velos';
+import { donnees, rangs, proches } from '../lib/duel';
+import { hrefVelo } from '../lib/lien-velo';
 import { articleSchema, faqSchema, breadcrumbSchema, webPageSchema, webApplicationSchema } from '../lib/seo';
 import { AUTHOR_NAME, SITE_URL } from '../data/site-config';
 import type { PageDef } from '../lib/guide-types';
@@ -26,25 +33,66 @@ const H = helpers(lang);
 const resume = x.resume(H);
 const faqs = x.faqs(H);
 const v = page.velo ? velo(page.velo) : null;
-const jsonLd = [articleSchema({ title: x.h1, description: x.description, path, lang }), webPageSchema({ name: x.h1, description: x.description, path, lang }), breadcrumbSchema([{ name: ui.breadcrumbHome, path: route('home', lang) }, { name: x.nav, path }]), webApplicationSchema({ name: x.h1, description: x.description, path, lang })];
-if (v) jsonLd.push(JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: `${v.brand} ${v.model}`, brand: { '@type': 'Brand', name: v.brand }, image: `${SITE_URL}/photos/${v.photo.file}`, ...(v.priceGBP ? { offers: { '@type': 'Offer', price: v.priceGBP, priceCurrency: 'GBP', url: v.specUrl } } : {}) }));
+const duel = page.duel?.map(velo);
+const hrefs = Object.fromEntries((page.vue === 'comparer' ? VELOS_BRUTS : duel ?? []).map((b) => [b.slug, hrefVelo(b)]));
+const calc = route('cycle-to-work-calculator', lang), comparer = route('compare-electric-bikes', lang);
+const bikes = page.vue === 'catalogue' ? VELOS_BRUTS : page.grille ? VELOS_BRUTS.filter((b) => (!page.grille!.cat || b.category === page.grille!.cat) && (!page.grille!.max || (b.offerGBP ?? b.priceGBP) <= page.grille!.max)) : null;
+const sesDuels = PAGES.filter((p) => p.duel && (v ? p.duel.includes(v.slug) : page.grille?.cat && velo(p.duel[0]).category === page.grille.cat && velo(p.duel[1]).category === page.grille.cat));
+const autresDuels = duel ? PAGES.filter((p) => p.duel && p.id !== page.id).sort((a, b) => Number(velo(b.duel![0]).category === duel[0].category) - Number(velo(a.duel![0]).category === duel[0].category)).slice(0, 3) : [];
+const ecrits = Object.fromEntries(PAGES.filter((p) => p.duel).map((p) => [[...p.duel!].sort().join('|'), route(p.id, lang)]));
+const points = v ? rangs(v) : [];
+const jsonLd = [articleSchema({ title: x.h1, description: x.description, path, lang }), webPageSchema({ name: x.h1, description: x.description, path, lang }), breadcrumbSchema([{ name: ui.breadcrumbHome, path: route('home', lang) }, { name: x.nav, path }])];
+if (page.outil || page.vue) jsonLd.push(webApplicationSchema({ name: x.h1, description: x.description, path, lang }));
+if (v) jsonLd.push(JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: nomVelo(v), brand: { '@type': 'Brand', name: v.brand }, image: `${SITE_URL}${photoVelo(v)}`, offers: { '@type': 'Offer', price: v.priceGBP, priceCurrency: 'GBP', url: v.specUrl } }));
 if (faqs.length) jsonLd.push(faqSchema(faqs, lang));
 const related = page.related.filter((id) => ROUTES.some((r) => r.id === id)).map((id) => ({ href: route(id, lang), name: label(id, lang), description: pageById(id)?.[lang].card ?? '' }));
-const sources = [...page.sources.map((k) => ({ name: SOURCES[k].label, url: SOURCES[k].url })), ...(v ? [{ name: `${v.brand}, ${v.model}: the maker's page (read on ${H.date(v.specRead)})`, url: v.specUrl }] : [])];
+const sources = [...page.sources.map((k) => ({ name: SOURCES[k].label, url: SOURCES[k].url })), ...[...(v ? [v] : []), ...(duel ?? [])].map((b) => ({ name: `${nomVelo(b)}: ${b.priceSource} (read on ${H.date(b.specRead)})`, url: b.specUrl }))];
 const methodHref = route('method', lang);
+const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.category].toLowerCase()} bikes`;
 ---
-<PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} related={related} sources={sources} breadcrumbs={[{ label: x.nav }]} fondTitre={v ? 'More on this bike, and the sums in detail' : 'Tables, worked examples and the rules in detail'}>
+<PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} related={related} sources={sources} breadcrumbs={[{ label: x.nav }]} fondTitre={v ? 'More on this bike, and the sums in detail' : duel ? 'What the figures do not say' : bikes ? 'How to choose, and the sums in detail' : 'Tables, worked examples and the rules in detail'}>
   <Fragment slot="bandeau">
     <header class="mb-4">
       <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
       <p class="mt-2 text-base text-navy-700 sm:text-lg" set:html={x.intro(H)} />
     </header>
-    <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id={`outil-${page.id}`} opts={page.outil} methodHref={methodHref} /></div>
+    {page.outil && <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id={`outil-${page.id}`} opts={page.outil} methodHref={methodHref} /></div>}
   </Fragment>
   <article>
+    {v && <BikeSheet v={v} />}
+    {bikes && <BikeGrid bikes={bikes} full={page.vue === 'catalogue'} sort={page.grille?.sort} />}
+    {page.vue === 'comparer' && <OwnDuel client:load start={['brompton-electric-g-line', 'uto-pro20']} hrefs={hrefs} written={ecrits} costs={Object.fromEntries(VELOS_BRUTS.map((b) => [b.slug, gbpRond(coutC2W(b).rendu)]))} calculator={calc} />}
+    {duel && (<>
+      <Ring a={duel[0]} b={duel[1]} hrefs={hrefs} />
+      <h2 class="mb-3 mt-6 text-xl font-bold text-navy-900">Who leads, on the published figures</h2>
+      <div data-resultat><Leads a={duel[0]} b={duel[1]} /></div>
+      <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Which one for whom?</h2>
+      <Who a={duel[0]} b={duel[1]} hrefs={hrefs} />
+      <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
+      <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan, bike handed back at the end.</p>
+      <div class="leads">{duel.map((b) => <div><small>{nomVelo(b)}</small><strong>{gbpRond(coutC2W(b).rendu)}</strong><span><a href={`${calc}?prix=${b.priceGBP}`} data-lien-outil class="underline">With my salary</a></span></div>)}</div>
+      <h2 class="mb-3 mt-8 text-xl font-bold text-navy-900">Every figure side by side</h2>
+      <Table a={duel[0]} b={duel[1]} />
+      <Sources a={duel[0]} b={duel[1]} />
+    </>)}
+    {page.cas && (<>
+      <div class="leads" data-resultat>{page.cas.liste(H).map((c) => <div><small>{c.titre}</small><strong>{c.reponse}</strong><span>{c.detail}</span></div>)}</div>
+      <p class="mt-4"><a href={`${route(page.cas.outil, lang)}?${page.cas.params}`} data-lien-outil class="btn">{page.cas.texte}</a></p>
+    </>)}
+    {v && points.length > 0 && (<section class="mt-8" data-chrome>
+      <h2 class="text-xl font-bold text-navy-900">Strong and weak points, on paper</h2>
+      <p class="mt-1 text-sm text-navy-700">Against the other {bikesDuType(v)} on this site that publish the same figure.</p>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">{[true, false].map((b) => <div><p class="m-0 font-bold">{b ? 'Strong' : 'Weak'}</p><ul class="m-0 list-none p-0">{points.filter((p) => p.bon === b).map((p) => <li>{p.texte}</li>)}{!points.some((p) => p.bon === b) && <li>Nothing in the {b ? 'top' : 'bottom'} third.</li>}</ul></div>)}</div>
+    </section>)}
+    {v && (<section class="mt-8" data-chrome>
+      <h2 class="mb-3 text-xl font-bold text-navy-900">All the figures</h2>
+      <dl class="duel-table">{donnees(v).map(([a, b]) => <div><dt class="text-sm text-navy-700">{a}</dt><dd class="m-0">{b}</dd></div>)}</dl>
+    </section>)}
     <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mt-6 mb-3" />
     <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a>, an independent publisher with no link to any bike shop, maker or Cycle to Work provider. · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
   </article>
-  {v && <FicheVelo v={v} />}
+  {sesDuels.length > 0 && <section class="mt-8" data-chrome><div class="row-head"><h2>Compared with</h2><a href={v ? `${comparer}?a=${v.slug}` : comparer}>Your own duel</a></div><div class="duels">{sesDuels.slice(0, 3).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div></section>}
+  {v && <section class="mt-8" data-chrome><div class="row-head"><h2>Similar bikes</h2><a href={route('electric-bikes', lang)}>All {VELOS_BRUTS.length} e-bikes</a></div><div class="bikes">{proches(v).slice(0, 4).map((b) => <BikeCard v={b} />)}</div></section>}
+  {duel && <section class="mt-8" data-chrome><div class="row-head"><h2>Other duels</h2><a href={comparer}>Your own duel</a></div><div class="duels">{autresDuels.map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div></section>}
   <Fragment slot="fond" set:html={x.body(H)} />
 </PageLayout>

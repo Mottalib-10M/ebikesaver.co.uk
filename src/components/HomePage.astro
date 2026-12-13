@@ -1,30 +1,38 @@
 ---
-/** Home (pillar, RECETTE §5): Cycle to Work calculator first, then the models in photos, the quotable block and the text (content/accueil.ts). */
+/** Home: find a bike and the two strong tools (Cycle to Work, legal check) in the band; then photo cards, needs, duels,
+ *  brands and guides; the long text folded at the bottom (content/accueil.ts). */
 import PageLayout from '../layouts/PageLayout.astro';
-import Outil from './ps/Outil.astro';
 import Clamp from './Clamp.astro';
+import BikeCard from './BikeCard.astro';
+import DuelCard from './DuelCard.astro';
 import { HOME } from '../content/accueil';
-import { route, ROUTES, type Locale } from '../i18n/routes';
-import { navCategories } from '../i18n/nav';
+import { route, type Locale } from '../i18n/routes';
+import { label } from '../i18n/nav';
 import { helpers, SOURCES } from '../lib/helpers';
 import { PAGES } from '../lib/guides';
-import { velo, CATEGORIE_NOM } from '../lib/velos';
-import { c2w } from '../lib/engine/velo';
-import { P } from '../lib/engine/params';
+import { VELOS_BRUTS, velo, nomVelo, photoVelo } from '../lib/velos';
+import { hrefVelo } from '../lib/lien-velo';
 import { AUTHOR_NAME } from '../data/site-config';
-import { faqSchema, organizationSchema, websiteSchema, webPageSchema, webApplicationSchema } from '../lib/seo';
+import { faqSchema, organizationSchema, websiteSchema, webPageSchema } from '../lib/seo';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
-const x = HOME;
-const H = helpers(lang);
-const path = route('home', lang);
-const resume = x.resume(H);
+const x = HOME, H = helpers(lang), path = route('home', lang);
 const faqs = x.faqs(H);
 const sources = Object.keys(SOURCES).map((k) => ({ name: SOURCES[k].label, url: SOURCES[k].url }));
-const jsonLd = [websiteSchema(lang), organizationSchema(lang), webPageSchema({ name: x.h1, description: x.description, path, lang }), webApplicationSchema({ name: x.h1, description: x.description, path, lang }), faqSchema(faqs, lang)];
-// Models with a sheet, in photos (demande de l'éditeur du 2026-12-12) : each card links to its sheet.
-const fiches = PAGES.filter((p) => p.velo && ROUTES.some((r) => r.id === p.id)).map((p) => ({ href: route(p.id, lang), v: velo(p.velo!) }));
-const EX = P.exemple.valeurs;
+const jsonLd = [websiteSchema(lang), organizationSchema(lang), webPageSchema({ name: x.h1, description: x.description, path, lang }), faqSchema(faqs, lang)];
+const tous = route('electric-bikes', lang), comparer = route('compare-electric-bikes', lang);
+const N = VELOS_BRUTS.length;
+/** Well-known brands in the UK, one bike each. No search volume per model has been measured: the title does not say "most searched". */
+const CONNUS = ['brompton-electric-g-line', 'specialized-turbo-vado-3', 'tern-gsd-s10', 'trek-verve-plus-3', 'vanmoof-s6', 'canyon-pathlite-on-7-suv', 'gazelle-makki-load', 'decathlon-btwin-e-three-500'].map(velo);
+const moinsChers = [...VELOS_BRUTS].sort((a, b) => a.priceGBP - b.priceGBP).slice(0, 4);
+const besoins: Array<[string, string, string, string]> = [
+  ['electric-hybrid-bike', 'orbea-diem-10', 'Ride to work', 'Hybrid and commuter bikes'],
+  ['folding-electric-bike', 'uto-pro20', 'Take it on the train', 'Folding e-bikes'],
+  ['cargo-bike', 'urban-arrow-family', 'Carry children or shopping', 'Cargo bikes'],
+  ['electric-mountain-bike', 'moustache-game-160-7', 'Ride off road', 'Electric mountain bikes'],
+];
+const marques = [...new Set(VELOS_BRUTS.map((v) => v.brand))].sort((a, b) => a.localeCompare(b, 'en'));
+const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to-work-scotland', 'cycle-to-work-student-loan', 'e-bike-vs-car', 'electric-bike-insurance', 'e-bike-throttle-uk', 'electric-bike-battery'];
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources} fondTitre="How the saving is worked out, the rules and the tables">
   <Fragment slot="bandeau">
@@ -32,31 +40,31 @@ const EX = P.exemple.valeurs;
       <h1 class="text-[1.75rem] font-bold max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
       <p class="mt-2 text-base sm:text-lg" set:html={x.intro(H)} />
     </header>
-    <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id="outil-accueil" opts={{ mode: 'c2w' }} methodHref={route('method', lang)} /></div>
+    <div id="outil" class="home-tools">
+      <form data-finder action={comparer} method="get" class="m-0" role="search">
+        <label for="bike" class="mb-1 block font-bold">Find your e-bike</label>
+        <div class="finder"><select id="bike" name="a"><option value="" selected>{`Choose from ${N} bikes`}</option>{[...VELOS_BRUTS].sort((a, b) => nomVelo(a).localeCompare(nomVelo(b), 'en')).map((v) => <option value={v.slug} data-href={hrefVelo(v)}>{nomVelo(v)}</option>)}</select><button type="submit" class="btn">View</button></div>
+      </form>
+      <div class="home-doors">
+        <a href={route('cycle-to-work-calculator', lang)}><strong>Cycle to Work calculator</strong><span>Your real cost after tax, fee included</span></a>
+        <a href={route('electric-bike-laws-uk', lang)}><strong>Is it legal?</strong><span>Check a bike against 250 W and 15.5 mph</span></a>
+        <a href={comparer}><strong>Compare two bikes</strong><span>Price, battery, weight, side by side</span></a>
+      </div>
+    </div>
   </Fragment>
-  <p class="mt-2 text-base font-medium text-navy-900">Free and independent: we sell no bikes, run no scheme and ask for no name, email or phone number.</p>
-  <p data-porte-loi class="mt-2 text-base text-navy-900">Not on a payroll, or checking a bike you saw online? <a href={route('electric-bike-laws-uk', lang)} class="font-semibold underline">Is your e-bike road-legal? Check it against the 250 W and 15.5 mph rules</a>.</p>
-  {fiches.length > 0 && (
-    <section data-chrome data-modeles class="mt-8">
-      <h2 class="text-2xl font-bold text-navy-900">E-bikes people in the UK look for, and what they cost through Cycle to Work</h2>
-      <p class="mt-2 text-sm text-navy-700">Maker's price, then what it costs on a £{EX.salaire.toLocaleString('en-GB')} salary in England over 12 months, before any end-of-hire fee. Tap a bike for its sheet and your own figure.</p>
-      <ul class="mt-4 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
-        {fiches.map(({ href, v }) => (
-          <li class="m-0 flex"><a href={href} class="flex w-full flex-col rounded-lg border border-navy-200 bg-white p-3 no-underline hover:border-accent-500">
-            <img src={`/photos/${v.photo.file}`} width={v.photo.width} height={v.photo.height} alt={v.photo.alt} loading="eager" decoding="async" class="aspect-[4/3] w-full rounded object-contain bg-white" />
-            <span class="mt-2 font-semibold text-navy-900">{v.brand} {v.model}</span>
-            <span class="text-xs text-navy-700">{CATEGORIE_NOM[v.category]}{v.batteryWh ? ` · ${v.batteryWh} Wh` : ''}{v.weightKg ? ` · ${v.weightKg} kg` : ''}</span>
-            {v.priceGBP && <span class="mt-1 text-sm text-navy-900"><span class="tabular-nums">£{v.priceGBP.toLocaleString('en-GB')}</span> · you pay about <strong class="tabular-nums">£{Math.round(c2w({ prix: v.priceGBP, salaire: EX.salaire }).net).toLocaleString('en-GB')}</strong></span>}
-          </a></li>
-        ))}
-      </ul>
-      <p class="mt-2 text-xs text-navy-700">Photos under free licences, credited on each sheet.</p>
-    </section>
-  )}
-  <Clamp text={resume} lang={lang} id="clamp-home" sentences={1} class="mt-6" />
-  <p class="mt-3 text-sm text-navy-800">Site published by <a href={route('about', lang)} class="underline">{AUTHOR_NAME}</a>, with no link to any bike shop, maker or Cycle to Work provider.</p>
-  <nav class="mt-6 rounded-lg border border-navy-200 p-4" aria-label="Pages by topic">
-    {navCategories(lang, false).map((c) => <p class="mt-1 text-sm text-navy-800"><span class="font-semibold text-navy-900">{c.label}:</span> {c.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href} class="text-accent-700 underline">{l.label}</a></>)}</p>)}
-  </nav>
+  <script>
+    document.querySelector<HTMLFormElement>('form[data-finder]')?.addEventListener('submit', (e) => {
+      const f = e.currentTarget as HTMLFormElement, o = f.querySelector('select')!.selectedOptions[0];
+      e.preventDefault(); location.href = o.dataset.href ?? document.querySelector<HTMLAnchorElement>('[data-all]')!.href;
+    });
+  </script>
+  <section data-chrome class="home-row"><div class="row-head"><h2>E-bikes from brands you know</h2><a href={tous} data-all>All {N} e-bikes</a></div><div class="bikes short">{CONNUS.map((v, i) => <BikeCard v={v} eager={i < 4} />)}</div></section>
+  <section data-chrome class="home-row"><div class="row-head"><h2>The least expensive</h2><a href={route('cheap-electric-bike', lang)}>{label('cheap-electric-bike', lang)}</a></div><div class="bikes">{moinsChers.map((v) => <BikeCard v={v} />)}</div></section>
+  <section data-chrome class="home-row"><div class="row-head"><h2>What will you use it for?</h2></div><div class="needs">{besoins.map(([id, s, t, d]) => { const v = velo(s); return <a href={route(id, lang)} class="need"><img src={photoVelo(v, true)} width="480" height={Math.round(480 * v.photo.height / v.photo.width)} alt="" loading="lazy" decoding="async" /><strong>{t}</strong><small>{d}</small></a>; })}</div></section>
+  <section data-chrome class="home-row"><div class="row-head"><h2>Two bikes, one choice</h2><a href={comparer}>Your own duel</a></div><div class="duels">{PAGES.filter((p) => p.duel).slice(0, 3).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div></section>
+  <section data-chrome class="home-row"><div class="row-head"><h2>By brand</h2></div><div class="brands">{marques.map((m) => <a href={`${tous}?brand=${encodeURIComponent(m)}`}>{m}</a>)}</div></section>
+  <section data-chrome class="home-row"><div class="row-head"><h2>Work it out and read up</h2></div><ul class="m-0 grid list-none gap-x-8 p-0 sm:grid-cols-2">{guides.map((id) => <li class="border-b border-navy-200"><a href={route(id, lang)} class="block py-2.5 font-semibold text-navy-900 underline underline-offset-4">{label(id, lang)}</a></li>)}</ul></section>
+  <Clamp text={x.resume(H)} lang={lang} id="clamp-home" sentences={1} class="mt-8" />
+  <p class="mt-3 text-sm text-navy-800">Site published by <a href={route('about', lang)} class="underline">{AUTHOR_NAME}</a>. We sell no bikes, run no scheme and ask for no name, email or phone number.</p>
   <Fragment slot="fond" set:html={x.body(H)} />
 </PageLayout>

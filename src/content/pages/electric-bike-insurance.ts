@@ -5,7 +5,7 @@ export default defineGuide({
   group: 'rules',
   order: 40,
   outil: { mode: 'assurance' },
-  related: ['cycle-to-work-leaving-job', 'electric-bike-laws-uk', 'e-bike-throttle-uk', 'home'],
+  related: ['cycle-to-work-leaving-job', 'electric-bike-laws-uk', 'e-bike-throttle-uk', 'cycle-to-work-calculator'],
   sources: ['eapcRegles', 'eapcFiche', 'nidirect', 'dftGuide'],
   en: {
     slug: 'electric-bike-insurance',

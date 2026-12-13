@@ -8,7 +8,6 @@ export default defineGuide({
   group: 'models',
   order: 20,
   velo: V.slug,
-  outil: { mode: 'c2w', prix: V.priceGBP!, modele: 'Tern GSD S10' },
   related: ['cargo-bike', 'e-bike-vs-car', 'cycle-to-work-higher-rate', 'electric-bike-insurance'],
   sources: ['taux', 'eim21667a', 'carburant'],
   en: {
@@ -18,7 +17,7 @@ export default defineGuide({
     title: 'Tern GSD S10 UK 2026: Price, Range, Real Cycle to Work Cost',
     description: 'Tern GSD S10 cargo e-bike in the UK: £5,900, Bosch Cargo Line with 85 Nm, 545 Wh battery, 28 to 61 miles claimed, 210 kg maximum, real Cycle to Work cost.',
     h1: 'Tern GSD S10: price and real cost on Cycle to Work',
-    intro: (h) => `For the Tern GSD S10, the calculator holds Tern's UK price, ${h.gbp(V.priceGBP!)}. A dearer bike makes the scheme's saving larger in pounds: type your salary.`,
+    intro: (h) => `The Tern GSD S10 costs ${h.gbp(V.priceGBP)} on Tern's UK site. A bike this dear makes the Cycle to Work saving larger in pounds: the example below shows how much.`,
     resume: (h) => {
       const r = h.M.c2w({ prix: V.priceGBP!, salaire: 32000, duree: 18 }); const hi = h.M.c2w({ prix: V.priceGBP!, salaire: 60000, duree: 18 });
       return `The GSD is Tern's compact longtail: a cargo bike with small wheels and a long rear rack for children, shopping or other loads, with a maximum gross vehicle weight of 210 kg, rider included. The S10 version on Tern's UK site costs ${h.gbp(V.priceGBP!)}, with a Bosch Cargo Line motor giving ${V.torqueNm} Nm, a ${V.batteryWh} Wh battery and a Shimano Deore 10-speed drive; Tern claims 28 to 61 miles on one battery and up to 122 with a second. It weighs ${h.num(V.weightKg!, 1)} kg, which Tern says may not include the racks and mudguards. This is the kind of bike that replaces a second car, and where the Cycle to Work scheme saves the most in pounds: on an eighteen-month hire it costs a basic rate taxpayer on ${h.gbp(32000)} about ${h.gbp(r.net)}, and a higher rate taxpayer on ${h.gbp(60000)} about ${h.gbp(hi.net)}. The monthly sacrifice, ${h.gbp(V.priceGBP! / 18)}, must leave pay above the minimum wage. At the end of the hire, HMRC accepts a value of a quarter of the price after one year or 7% after four, which is why an extended hire matters most on a bike this dear.`;

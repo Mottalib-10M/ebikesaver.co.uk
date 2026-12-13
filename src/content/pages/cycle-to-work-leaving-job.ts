@@ -6,7 +6,7 @@ export default defineGuide({
   group: 'c2w',
   order: 60,
   outil: { mode: 'reste' },
-  related: ['cycle-to-work-scheme', 'electric-bike-insurance', 'cycle-to-work-ownership-fee', 'home'],
+  related: ['cycle-to-work-scheme', 'electric-bike-insurance', 'cycle-to-work-ownership-fee', 'cycle-to-work-calculator'],
   sources: ['dftGuide', 'taux', 'sacrifice'],
   en: {
     slug: 'cycle-to-work-leaving-job',

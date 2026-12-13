@@ -4,7 +4,10 @@ export default defineGuide({
   id: 'e-bike-throttle-uk',
   group: 'rules',
   order: 20,
-  outil: { mode: 'eapc', accel: 'complet' },
+  cas: {
+    liste: (h) => [{ titre: 'No throttle, help only when you pedal', reponse: 'Legal as a bicycle', detail: `with ${h.P.eapc.watts} W rated and help to ${h.P.eapc.mph} mph` }, { titre: `Walk assist up to ${h.P.eapc.aideMarche} mph`, reponse: 'Legal as a bicycle', detail: 'a push button for walking or setting off' }, { titre: 'Throttle that drives it without pedalling', reponse: 'Needs type approval', detail: 'without the paperwork, it is a motor vehicle' }],
+    outil: 'electric-bike-laws-uk', params: 'throttle=complet', texte: 'Check my bike with its throttle',
+  },
   related: ['electric-bike-laws-uk', 'electric-bike-conversion-kit', 'electric-bike-insurance', 'cheap-electric-bike'],
   sources: ['eapcFiche', 'eapcRegles', 'nidirect'],
   en: {
@@ -14,7 +17,7 @@ export default defineGuide({
     title: 'E-Bike Throttle UK 2026: Twist and Go, Walk Assist, Law',
     description: 'E-bike throttles in the UK: walk assist up to 3.7 mph is allowed, a twist and go throttle needs type approval since 2016, and what an unapproved bike is.',
     h1: 'E-bike throttles in the UK: what is legal',
-    intro: () => `The checker starts with a throttle that drives the bike without pedalling. Say whether it is type approved, or switch to walk assist, and see the result change.`,
+    intro: () => `What an e-bike throttle changes in UK law depends on one thing: can it move the bike while you are not pedalling? Three cases, then the checker for yours.`,
     resume: (h) => `A throttle lets the motor move the bike without you pedalling. UK law separates two cases. A walk assist, which pushes the bike at walking pace, up to ${h.P.eapc.aideMarche} mph, is outside the scope of type approval: an otherwise legal e-bike that has one stays an EAPC. A throttle that drives the bike faster, what the government calls a "twist and go", still counts as an EAPC only if the bike has been type approved; that requirement applies to bikes placed on the market or put into service after ${h.date(h.P.eapc.throttleDepuis)}. Without approval, a twist and go bike is treated as a motor vehicle on the road, which means registration, tax, insurance, a licence and a motorcycle helmet. An importer or an individual can apply for an individual approval, the Motorcycle Single Vehicle Approval, in which the bike falls in the 250 W low powered moped category. Many cheap bikes sold online have a throttle and no approval: ask for the certificate before you pay.`,
     faqs: (h) => [
       { q: 'Is a throttle on an e-bike illegal in the UK?', a: `Not as such. A walk assist up to ${h.P.eapc.aideMarche} mph is allowed on any legal e-bike. A full throttle is allowed on a bike that is type approved; without approval it makes the bike a motor vehicle. Ask the seller which case applies before you buy.` },

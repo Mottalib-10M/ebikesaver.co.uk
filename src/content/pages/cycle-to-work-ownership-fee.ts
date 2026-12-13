@@ -6,7 +6,7 @@ export default defineGuide({
   group: 'c2w',
   order: 20,
   outil: { mode: 'rachat' },
-  related: ['home', 'cycle-to-work-scheme', 'cycle-to-work-leaving-job', 'e-bike-vs-car'],
+  related: ['cycle-to-work-calculator', 'cycle-to-work-scheme', 'cycle-to-work-leaving-job', 'e-bike-vs-car'],
   sources: ['eim21667a', 'dftGuide', 'taux'],
   en: {
     slug: 'cycle-to-work-ownership-fee',
@@ -37,7 +37,7 @@ ${tableRachat(h, 'Values HMRC accepts at the end of the hire (EIM21667a), on the
 ${h.table(['At the end', 'Net cost of the hire', 'Fee', 'Total', 'Real saving'], opt, `A ${h.gbp(p)} e-bike, ${h.gbp(s)} salary in England, 12-month hire.`, ['l', 'r', 'r', 'r', 'r'])}
 <p>Handing the bike back gives the best saving on paper, but you end with nothing: you have paid ${h.gbp(h.M.c2w({ prix: p, salaire: s }).net)} for a year of riding. The extended hire is what most people choose: ownership at the end, with a fee about a quarter of the one-year value. For a basic rate taxpayer that keeps most of the scheme's advantage; buying at twelve months keeps little of it.</p>
 <h2>A cheaper bike is not always better off</h2>
-<p>Under £500, the values are lower (${h.pc(h.P.c2w.rachat.moins500[0])} after a year, against ${h.pc(h.P.c2w.rachat.plus500[0])}), so a ${h.gbp(480)} bike costs ${h.gbp(480 * h.P.c2w.rachat.moins500[0])} to keep after a year and a ${h.gbp(520)} bike ${h.gbp(520 * h.P.c2w.rachat.plus500[0])}. Few e-bikes cost under £500, but a conversion kit fitted to your own bike can, if your employer's provider accepts it. Back to the full sum, fee included: the ${h.a('home', 'Cycle to Work calculator')}.</p>`;
+<p>Under £500, the values are lower (${h.pc(h.P.c2w.rachat.moins500[0])} after a year, against ${h.pc(h.P.c2w.rachat.plus500[0])}), so a ${h.gbp(480)} bike costs ${h.gbp(480 * h.P.c2w.rachat.moins500[0])} to keep after a year and a ${h.gbp(520)} bike ${h.gbp(520 * h.P.c2w.rachat.plus500[0])}. Few e-bikes cost under £500, but a conversion kit fitted to your own bike can, if your employer's provider accepts it. Back to the full sum, fee included: the ${h.a('cycle-to-work-calculator', 'Cycle to Work calculator')}.</p>`;
     },
   },
 });

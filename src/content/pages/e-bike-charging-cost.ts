@@ -6,7 +6,7 @@ export default defineGuide({
   group: 'costs',
   order: 20,
   outil: { mode: 'charge' },
-  related: ['electric-bike-battery', 'e-bike-vs-car', 'home', 'best-electric-bike'],
+  related: ['electric-bike-battery', 'e-bike-vs-car', 'cycle-to-work-calculator', 'best-electric-bike'],
   sources: ['ofgem', 'lfb', 'carburant'],
   en: {
     slug: 'e-bike-charging-cost',

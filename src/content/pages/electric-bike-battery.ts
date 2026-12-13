@@ -1,4 +1,5 @@
 import { defineGuide } from '../../lib/guide-types';
+import { lienVelo } from '../../lib/blocs';
 import { WH_MILE, WH_MILE_N, VELOS_BRUTS } from '../../lib/velos';
 
 export default defineGuide({
@@ -24,7 +25,7 @@ export default defineGuide({
       { q: 'Is it worth carrying a spare battery?', a: 'For a long tour, perhaps. For commuting, charging at home or at work is lighter and cheaper. A spare adds weight and cost, and it has to be charged and stored safely like the main one. Most commuters ride a week on one charge.' },
     ],
     body: (h) => {
-      const rows = VELOS_BRUTS.filter((v) => v.batteryWh && v.rangeMiles && v.category !== 'kit').map((v) => [h.a(v.slug, `${v.brand} ${v.model}`), `${h.num(v.batteryWh!)} Wh`, `${h.num(v.rangeMiles!)} miles`, `${h.num(v.batteryWh! / v.rangeMiles!, 1)} Wh`]);
+      const rows = VELOS_BRUTS.filter((v) => v.batteryWh && v.rangeMiles).map((v) => [lienVelo(h, v), `${h.num(v.rangeWh!)} Wh`, `${h.num(v.rangeMiles!)} miles`, `${h.num(v.rangeWh! / v.rangeMiles!, 1)} Wh`]);
       return `<h2>Electric bike battery and range: the makers' own claims</h2>
 ${rows.length ? h.table(['Model', 'Battery', 'Best-case range claimed', 'Implied use a mile'], rows, 'Each maker\'s battery and highest range claim, read on its own page (dates on the model sheets).', ['l', 'r', 'r', 'r']) : ''}
 <p>These are the makers' figures, in their own test conditions, usually the lowest assist level on flat ground. They are useful to compare bikes with one another, not to predict your commute.</p>

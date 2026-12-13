@@ -7,7 +7,7 @@ export default defineGuide({
   group: 'costs',
   order: 10,
   outil: { mode: 'trajet' },
-  related: ['home', 'e-bike-charging-cost', 'electric-bike-battery', 'best-electric-bike'],
+  related: ['cycle-to-work-calculator', 'e-bike-charging-cost', 'electric-bike-battery', 'best-electric-bike'],
   sources: ['carburant', 'ofgem', 'taux', 'conges'],
   en: {
     slug: 'e-bike-vs-car',
@@ -33,6 +33,6 @@ ${tableTrajets(h, `${EX(h).jours} days a week, 46.4 working weeks, petrol at ${h
 <h2>How we count</h2>
 <p>Miles a year are the distance each way, twice, times the days a week, times 46.4 weeks: 52 weeks less the 5.6 weeks of statutory paid holiday. Fuel per mile is the price per litre times 4.546 litres per gallon, divided by the miles per gallon. The e-bike uses the energy per mile implied by the makers' best-case range claims for the models on this site; hills, headwinds, a heavy load and the highest assist level use more, so double it for a hilly commute and the saving barely moves. Electricity is the Ofgem cap for ${h.P.energie.periode}; on a cheaper night tariff it is lower still.</p>
 <h2>What the sum leaves out</h2>
-<p>On the car side: insurance, road tax, MOT, servicing and depreciation, which you keep paying if the car stays on the drive, and save if the e-bike lets you sell a second car. On the bike side: insurance if you take it, servicing, and the end-of-hire fee if you keep a Cycle to Work bike. The ${h.a('home', 'Cycle to Work calculator')} gives that fee; the ${h.a('e-bike-charging-cost', 'charging page')} works out a charge on your own tariff.</p>`,
+<p>On the car side: insurance, road tax, MOT, servicing and depreciation, which you keep paying if the car stays on the drive, and save if the e-bike lets you sell a second car. On the bike side: insurance if you take it, servicing, and the end-of-hire fee if you keep a Cycle to Work bike. The ${h.a('cycle-to-work-calculator', 'Cycle to Work calculator')} gives that fee; the ${h.a('e-bike-charging-cost', 'charging page')} works out a charge on your own tariff.</p>`,
   },
 });

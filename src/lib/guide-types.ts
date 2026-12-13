@@ -5,7 +5,7 @@
 import type { Params } from './engine/params';
 
 export type Lang = 'en';
-export type Group = 'c2w' | 'rules' | 'costs' | 'types' | 'models';
+export type Group = 'c2w' | 'rules' | 'costs' | 'types' | 'models' | 'duels';
 export interface FAQ { q: string; a: string }
 
 /** Writing tools passed to every page body: internal links, tables, the engine. */
@@ -50,9 +50,18 @@ export interface PageDef {
   id: string;
   group: Group;
   order: number;
-  outil: Outil;
+  /** The page's calculator. */
+  outil?: Outil;
   /** Model sheet: the bike shown (data/velos.json). */
   velo?: string;
+  /** Written duel of two bikes. */
+  duel?: [string, string];
+  /** Photo cards of a type of bike, or under a price. */
+  grille?: { cat?: import('./velos').Categorie; max?: number; sort?: 'price' | 'battery' | 'weight' };
+  /** Whole catalogue, or the "your own duel" tool. */
+  vue?: 'catalogue' | 'comparer';
+  /** Worked cases, then a link to the calculator with the page's values in its address. */
+  cas?: { liste: (h: Helpers) => Array<{ titre: string; reponse: string; detail: string }>; outil: string; params: string; texte: string };
   related: string[];
   sources: string[];
   en: PageText;
