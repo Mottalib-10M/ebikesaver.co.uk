@@ -276,6 +276,42 @@
    "label": "London Fire Brigade, How to charge e-bikes and e-scooters safely",
    "published": null,
    "retrieved": "2026-12-12"
+  },
+  "tredz": {
+   "url": "https://www.tredz.co.uk/",
+   "label": "Tredz, representative examples of its finance offers (Novuna, PayPal Credit)",
+   "published": null,
+   "retrieved": "2026-12-13"
+  },
+  "v12": {
+   "url": "https://www.e-bikeshop.co.uk/pages/finance",
+   "label": "E-Bikeshop, finance terms through V12 Retail Finance",
+   "published": null,
+   "retrieved": "2026-12-13"
+  },
+  "cca75": {
+   "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/75",
+   "label": "Consumer Credit Act 1974, section 75",
+   "published": null,
+   "retrieved": "2026-12-13"
+  },
+  "indepVoyage": {
+   "url": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+   "label": "GOV.UK, Self-employed: car, van and travel expenses",
+   "published": null,
+   "retrieved": "2026-12-13"
+  },
+  "atw": {
+   "url": "https://www.gov.uk/access-to-work",
+   "label": "GOV.UK, Access to Work",
+   "published": null,
+   "retrieved": "2026-12-13"
+  },
+  "ts2021": {
+   "url": "https://www.transport.gov.scot/news/further-funding-for-interest-free-e-bike-loans/",
+   "label": "Transport Scotland, terms of the former interest-free e-bike loan",
+   "published": null,
+   "retrieved": "2026-12-13"
   }
  }
 }

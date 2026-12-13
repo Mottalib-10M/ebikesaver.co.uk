@@ -138,3 +138,8 @@ export function trajet(o: { distance: number; jours: number; mpg: number; pLitre
 
 /** Cost of one full charge, in pence. */
 export const coutCharge = (wh: number, elecP = P.energie.elec) => (wh / 1000) * elecP;
+/** Monthly payment of a loan from its APR (effective yearly rate). */
+export function mensualite(montant: number, mois: number, apr: number): number {
+  const r = (1 + apr / 100) ** (1 / 12) - 1;
+  return mois <= 0 ? 0 : r === 0 ? montant / mois : (montant * r) / (1 - (1 + r) ** -mois);
+}

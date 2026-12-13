@@ -59,7 +59,11 @@ export interface PageDef {
   /** Written duel: who each bike suits, in the same order. */
   pour?: [string, string];
   /** Photo cards of a type of bike, or under a price. */
-  grille?: { brand?: string; cat?: import('./velos').Categorie; max?: number; sort?: 'price' | 'battery' | 'weight' };
+  grille?: { brand?: string; cat?: import('./velos').Categorie; max?: number; /** Other selection: low frame, at most so many kilos, at least so many Wh, named bikes. */ low?: boolean; maxKg?: number; minWh?: number; only?: string[]; sort?: 'price' | 'battery' | 'weight' };
+  /** Brand page: every range of the maker with its starting price, beyond the bikes we can show. */
+  gamme?: { url: string; source: string; lignes: Array<[nom: string, prix: number, usage: string]> };
+  /** Content shown in full on the page, above the folded background text. */
+  visible?: (h: Helpers) => string;
   /** Whole catalogue, or the "your own duel" tool. */
   vue?: 'catalogue' | 'comparer';
   /** Worked cases, then a link to the calculator with the page's values in its address. */

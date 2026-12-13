@@ -36,8 +36,8 @@ const v = page.velo ? velo(page.velo) : null;
 const duel = page.duel?.map(velo);
 const hrefs = Object.fromEntries((page.vue === 'comparer' ? VELOS_BRUTS : duel ?? []).map((b) => [b.slug, hrefVelo(b)]));
 const calc = route('cycle-to-work-calculator', lang), comparer = route('compare-electric-bikes', lang);
-const bikes = page.vue === 'catalogue' ? VELOS_BRUTS : page.grille ? VELOS_BRUTS.filter((b) => (!page.grille!.cat || b.category === page.grille!.cat) && (!page.grille!.brand || b.brand === page.grille!.brand) && (!page.grille!.max || (!b.priceSeen && (b.offerGBP ?? b.priceGBP) <= page.grille!.max))) : null;
-const sesDuels = PAGES.filter((p) => p.duel && (v ? p.duel.includes(v.slug) : page.grille?.brand ? p.duel.some((s) => velo(s).brand === page.grille!.brand) : page.grille?.cat && p.duel.every((s) => velo(s).category === page.grille!.cat)));
+const bikes = page.vue === 'catalogue' ? VELOS_BRUTS : page.grille ? VELOS_BRUTS.filter((b) => (!page.grille!.cat || b.category === page.grille!.cat) && (!page.grille!.brand || b.brand === page.grille!.brand) && (!page.grille!.low || b.lowStep) && (!page.grille!.maxKg || (b.weightKg ?? 999) <= page.grille!.maxKg) && (!page.grille!.minWh || (b.batteryWh ?? 0) >= page.grille!.minWh) && (!page.grille!.only || page.grille!.only.includes(b.slug)) && (!page.grille!.max || (!b.priceSeen && (b.offerGBP ?? b.priceGBP) <= page.grille!.max))) : null;
+const sesDuels = PAGES.filter((p) => p.duel && (v ? p.duel.includes(v.slug) : page.grille?.brand ? p.duel.some((s) => velo(s).brand === page.grille!.brand) : page.grille && p.duel.every((s) => bikes!.some((b) => b.slug === s))));
 const autresDuels = duel ? PAGES.filter((p) => p.duel && p.id !== page.id).sort((a, b) => Number(velo(b.duel![0]).category === duel[0].category) - Number(velo(a.duel![0]).category === duel[0].category)).slice(0, 3) : [];
 const ecrits = Object.fromEntries(PAGES.filter((p) => p.duel).map((p) => [[...p.duel!].sort().join('|'), route(p.id, lang)]));
 /** Type page with few written duels: neighbouring prices, opened in the comparison tool. */
@@ -61,10 +61,17 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
     </header>
     {page.outil && <div id="outil" data-outil data-chrome class="mb-4 scroll-mt-24"><Outil id={`outil-${page.id}`} opts={page.outil} methodHref={methodHref} /></div>}
   </Fragment>
-  <article>
+  <article class={page.vue === 'catalogue' ? 'max-sm:flex max-sm:flex-col' : undefined}>
+    {/* Catalogue: the text stays before the bikes on a wide screen, and goes under them on a phone. */}
+    {page.vue === 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mb-4 max-sm:order-1 max-sm:mt-6" />}
     {v && <BikeSheet v={v} />}
-    {page.vue === 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mb-4" />}
     {bikes && <BikeGrid bikes={bikes} full={page.vue === 'catalogue'} sort={page.grille?.sort} />}
+    {page.visible && <div class="mt-6" set:html={page.visible(H)} />}
+    {page.gamme && (<section class="mt-8">
+      <h2 class="mb-2 text-xl font-bold text-navy-900">{x.title.split(' UK')[0]} range: starting prices, and the cost after tax</h2>
+      <div data-resultat set:html={H.table(['Range', 'Made for', 'From', `Cycle to Work on ${H.gbp(H.P.exemple.valeurs.salaire)}`], page.gamme.lignes.map(([n, p, u]) => [n, u, H.gbp(p), H.gbp(H.M.c2w({ prix: p, salaire: H.P.exemple.valeurs.salaire, duree: 18 }).net)]), '', ['l', 'l', 'r', 'r'])} />
+      <p class="text-sm text-navy-700">Starting prices on <a href={page.gamme.url} class="underline" target="_blank" rel="nofollow noopener noreferrer">{page.gamme.source}</a>, read on 13 December 2026. Last column: 18-month hire in England, no student loan, bike handed back. Photos: only for the bikes shown above.</p>
+    </section>)}
     {page.vue === 'comparer' && <div data-outil-duel><OwnDuel client:load start={['brompton-electric-g-line', 'uto-pro20']} hrefs={hrefs} written={ecrits} costs={Object.fromEntries(VELOS_BRUTS.map((b) => [b.slug, [gbpRond(coutC2W(b).rendu), gbpRond(coutC2W(b).garde)] as [string, string]]))} calculator={calc} /></div>}
     {duel && (<>
       <form action={comparer} method="get" class="filters sheet-compare" data-chrome>
@@ -99,10 +106,11 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
       <div class="mt-3 grid gap-4 sm:grid-cols-2">{[true, false].map((b) => <div><p class="m-0 font-bold">{b ? 'Strong' : 'Weak'}</p><ul class="m-0 list-none p-0">{points.filter((p) => p.bon === b).map((p) => <li>{p.texte}</li>)}{!points.some((p) => p.bon === b) && <li>No clear {b ? 'strong' : 'weak'} point among similar bikes.</li>}</ul></div>)}</div>
     </section>)}
     {page.vue !== 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mt-6 mb-3" />}
-    <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a>, an independent publisher with no link to any bike shop, maker or Cycle to Work provider. · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
+    <p class="mb-8 text-sm text-navy-700 max-sm:order-1">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a>, an independent publisher with no link to any bike shop, maker or Cycle to Work provider. · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
   </article>
-  {(v || sesDuels.length + voisins.length > 0) && <section class="mt-8" data-chrome><div class="row-head"><h2>Compared with</h2><a href={v ? `${comparer}?a=${v.slug}` : comparer}>Compare any two bikes</a></div><div class="duels">{sesDuels.slice(0, 3).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}{voisins.map((d) => <DuelCard duel={d} />)}{v && proches(v).filter((b) => !sesDuels.some((p) => p.duel!.includes(b.slug))).slice(0, Math.max(0, 3 - sesDuels.length)).map((b) => <DuelCard duel={[v.slug, b.slug]} />)}</div></section>}
+  {(v || sesDuels.length + voisins.length > 0) && <section class="mt-8" data-chrome><div class="row-head"><h2>Compared with</h2><a href={v ? `${comparer}?a=${v.slug}` : comparer}>Compare any two bikes</a></div><div class="duels">{sesDuels.slice(0, page.grille ? 6 : 3).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}{voisins.map((d) => <DuelCard duel={d} />)}{v && proches(v).filter((b) => !sesDuels.some((p) => p.duel!.includes(b.slug))).slice(0, Math.max(0, 3 - sesDuels.length)).map((b) => <DuelCard duel={[v.slug, b.slug]} />)}</div></section>}
   {v && <section class="mt-8" data-chrome><div class="row-head"><h2>Similar bikes</h2><a href={route('electric-bikes', lang)}>All {VELOS_BRUTS.length} e-bikes</a></div><div class="bikes">{proches(v).slice(0, 4).map((b) => <BikeCard v={b} />)}</div></section>}
+  {page.vue === 'comparer' && <section id="duels" class="mt-8 scroll-mt-24" data-chrome><div class="row-head"><h2>Comparisons we have written</h2></div><ul class="m-0 grid list-none gap-x-8 p-0 sm:grid-cols-2">{PAGES.filter((p) => p.duel).map((p) => <li class="border-b border-navy-200 py-2"><a href={route(p.id, lang)} class="font-semibold text-navy-900 underline underline-offset-4">{p.en.nav}</a> <span class="block text-sm text-navy-700">{p.en.card}</span></li>)}</ul></section>}
   {duel && <section class="mt-8" data-chrome><div class="row-head"><h2>Other duels</h2><a href={comparer}>Compare any two bikes</a></div><div class="duels">{autresDuels.map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div></section>}
   <Fragment slot="fond" set:html={x.body(H)} />
 </PageLayout>

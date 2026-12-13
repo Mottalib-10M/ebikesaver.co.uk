@@ -31,16 +31,16 @@ const besoins: Array<[string, string, string, string]> = [
   ['cargo-bike', 'urban-arrow-family', 'Carry children or shopping', 'Cargo bikes'],
   ['electric-mountain-bike', 'moustache-game-160-7', 'Ride off road', 'Electric mountain bikes'],
   ['cheap-electric-bike', 'tenways-cgo600-pro', 'Spend under £2,000', 'And the checks on a bargain'],
-  ['electric-bike-battery', 'specialized-turbo-vado-3', 'Go far', 'Battery size and real range'],
-  ['e-bike-vs-car', 'gazelle-makki-load', 'Replace the car', 'What you save on your commute'],
-  ['best-electric-bike', 'canyon-pathlite-on-7-suv', 'Start from your budget', 'The price it buys after tax'],
+  ['long-range-electric-bike', 'specialized-turbo-vado-3', 'Go far', 'Batteries of 700 Wh and more'],
+  ['lightweight-electric-bike', 'scott-silence-eride', 'Carry it upstairs', 'E-bikes of 22 kg or less'],
+  ['step-through-electric-bike', 'kalkhoff-image-3-advance', 'Get on easily', 'Low, step-through frames'],
 ];
 const exemples: Array<[number, 'ruk' | 'ecosse', string]> = [[32000, 'ruk', 'England'], [48000, 'ecosse', 'Scotland'], [60000, 'ruk', 'England']];
-const puces: Array<[string, string]> = [[route('cheap-electric-bike', lang), 'Under £2,000'], [`${tous}?price=3000`, 'Under £3,000'], [route('electric-hybrid-bike', lang), 'Commuter'], [route('folding-electric-bike', lang), 'Folding'], [route('cargo-bike', lang), 'Cargo'], [route('electric-mountain-bike', lang), 'Mountain']];
+const puces: Array<[string, string]> = [[route('cheap-electric-bike', lang), 'Under £2,000'], [route('best-electric-bike-under-3000', lang), 'Under £3,000'], [route('electric-hybrid-bike', lang), 'Commuter'], [route('folding-electric-bike', lang), 'Folding'], [route('cargo-bike', lang), 'Cargo'], [route('electric-mountain-bike', lang), 'Mountain'], [route('electric-tricycle', lang), 'Three wheels']];
 const duels = PAGES.filter((p) => p.duel);
 const pageMarque = (m: string) => PAGES.find((p) => p.grille?.brand === m);
 const marques = [...new Set(VELOS_BRUTS.map((v) => v.brand))].sort((a, b) => a.localeCompare(b, 'en'));
-const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to-work-scotland', 'cycle-to-work-student-loan', 'e-bike-vs-car', 'electric-bike-insurance', 'e-bike-throttle-uk', 'electric-bike-battery'];
+const guides = ['e-bike-grants', 'electric-bike-finance', 'cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to-work-scotland', 'cycle-to-work-student-loan', 'e-bike-vs-car', 'electric-bike-insurance', 'e-bike-throttle-uk', 'electric-bike-battery'];
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources} fondTitre="How the saving is worked out, the rules and the tables">
   <Fragment slot="bandeau">
@@ -58,6 +58,7 @@ const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to
         <a href={route('cycle-to-work-calculator', lang)}><strong>Cycle to Work calculator</strong><span>Your real cost after tax, fee included</span></a>
         <a href={route('electric-bike-laws-uk', lang)}><strong>Is it legal?</strong><span>Check a bike against 250 W and 15.5 mph</span></a>
         <a href={comparer}><strong>Compare two bikes</strong><span>Price, battery, weight, side by side</span></a>
+        <a href={route('e-bike-grants', lang)}><strong>Grants and loans</strong><span>Not employed? What is open near you</span></a>
       </div>
     </div>
   </Fragment>
@@ -73,7 +74,7 @@ const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to
     <dl class="leads m-0">{exemples.map(([s, n, nom]) => { const r = H.M.c2w({ prix: 3000, salaire: s, nation: n }); return <div><dt>{H.gbp(s)}, {nom}</dt><dd class="m-0"><strong>{H.gbp(r.net)}</strong><span>{H.gbp(r.economie)} saved</span></dd></div>; })}</dl>
     <p class="mt-2 text-sm text-navy-700">Twelve-month hire, no student loan, bike handed back. To keep it, add {H.pc(H.P.c2w.rachat.plus500[0])} of the price after a year, or {H.pc(H.P.c2w.rachat.plus500[4])} after four.</p></aside>
   <section data-chrome class="home-row"><div class="row-head"><h2>What will you use it for?</h2></div><div class="needs short">{besoins.map(([id, s, t, d]) => { const v = velo(s); return <a href={route(id, lang)} class="need"><img src={photoVelo(v, true)} width="480" height={Math.round(480 * v.photo.height / v.photo.width)} alt="" loading="lazy" decoding="async" /><strong>{t}</strong><small>{d}</small></a>; })}</div></section>
-  <section data-chrome class="home-row"><div class="row-head"><h2>Two bikes, one choice</h2><a href={comparer}>Compare any two bikes</a></div><div class="duels short">{duels.slice(0, 6).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div><p class="mt-3 text-sm">Also compared: {duels.slice(4).map((p, i) => <span class={i < 2 ? 'min-[561px]:hidden' : undefined}>{i > 0 && <span class={i === 2 ? 'min-[561px]:hidden' : undefined}> · </span>}<a href={route(p.id, lang)} class="underline">{label(p.id, lang)}</a></span>)}</p></section>
+  <section data-chrome class="home-row"><div class="row-head"><h2>Two bikes, one choice</h2><a href={comparer}>Compare any two bikes</a></div><div class="duels short">{duels.slice(0, 6).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div><p class="mt-3"><a href={`${comparer}#duels`} class="font-semibold underline">All {duels.length} comparisons we have written</a></p></section>
   <section data-chrome class="home-row home-end">
     <div><h2 class="mb-2 text-2xl font-bold text-navy-900">By brand</h2><p class="brands">{marques.map((m) => <a href={pageMarque(m) ? route(pageMarque(m)!.id, lang) : `${tous}?brand=${encodeURIComponent(m)}`}>{m}</a>)}</p><p class="mt-4"><a href={tous} class="btn">All {N} e-bikes, with search and filters</a></p></div>
     <div><h2 class="mb-2 text-2xl font-bold text-navy-900">Work it out and read up</h2><p class="m-0">{guides.map((id) => <a href={route(id, lang)} class="block border-b border-navy-200 py-2 font-semibold text-navy-900 underline underline-offset-4">{label(id, lang)}</a>)}</p></div>

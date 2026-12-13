@@ -14,9 +14,10 @@ import type { Nation, Pret, Accel, Bande } from '../../lib/engine/velo';
 import { P } from '../../lib/engine/params';
 import { VELOS, WH_MILE } from '../../lib/velos';
 import { SOURCES } from '../../lib/helpers';
+import { aidesPour, SITUATION_NOM, ZONE_NOM, type Situation, type Zone } from '../../lib/aides';
 import { readParams, updateURL } from '../../lib/url-state';
 
-export type Mode = 'c2w' | 'regles' | 'rachat' | 'reste' | 'budget' | 'eapc' | 'trajet' | 'charge' | 'autonomie' | 'assurance';
+export type Mode = 'c2w' | 'regles' | 'rachat' | 'reste' | 'budget' | 'eapc' | 'trajet' | 'charge' | 'autonomie' | 'assurance' | 'credit' | 'aides';
 export interface Opts {
   mode: Mode;
   /** Salary or nation given by the page (Scotland page, higher rate page). */
@@ -77,6 +78,11 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
   const [charges, setCharges] = useState(2);
   const [whMile, setWhMile] = useState<number>(WH_MILE);
   const [elecP, setElecP] = useState<number>(P.energie.elec);
+  const [acompte, setAcompte] = useState(500);
+  const [moisCredit, setMoisCredit] = useState('24');
+  const [apr, setApr] = useState(14.9);
+  const [situation, setSituation] = useState<Situation>('sans');
+  const [zone, setZone] = useState<Zone>('autre');
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const t = (k: string) => setTouched((x) => (x[k] ? x : { ...x, [k]: true }));
 
@@ -88,7 +94,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
     const l = u.get('pret'); if (l && l in M.PRET_NOM) setPret(l as Pret);
     const g = u.get('throttle'); if (g === 'marche' || g === 'complet') setAccel(g);
   }, []);
-  useEffect(() => { if (['c2w', 'regles', 'rachat', 'reste', 'budget'].includes(mode)) updateURL({ salaire, prix, nation }); }, [salaire, prix, nation]);
+  useEffect(() => { if (['c2w', 'regles', 'rachat', 'reste', 'budget', 'credit'].includes(mode)) updateURL({ salaire, prix, nation }); }, [salaire, prix, nation]);
 
   const champPrix = <NumberField id={`${id}-prix`} label="Bike and kit, VAT included" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} />;
   const champSalaire = <NumberField id={`${id}-salaire`} label="Your yearly salary before tax" unit="£" value={salaire} onChange={(x) => { t('salaire'); setSalaire(x); }} min={0} max={500000} />;
@@ -105,7 +111,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
       <Note>{contenu} How we compute it: {methodHref ? <a href={methodHref} className="underline">method</a> : 'see the method page'}.</Note>
     </details>
   );
-  const empile = (['rachat', 'charge', 'autonomie', 'assurance'] as Mode[]).includes(mode);
+  const empile = (['rachat', 'charge', 'autonomie', 'assurance', 'credit', 'aides'] as Mode[]).includes(mode);
   const grille = (c: ReactNode) => <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">{c}</div>;
   let form: ReactNode, result: ReactNode, suppose = '', champs: Array<{ options?: unknown }> = [];
 
@@ -276,6 +282,50 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
       ]} />
       <EtapeSuivante texte="Insurance, servicing and the car costs you keep (tax, MOT, insurance) are not in this sum: add what applies to you." lien={liens.c2w ? ['Your Cycle to Work cost in detail', liens.c2w] : undefined} />
       {details(<>Fuel: {src('carburant')}. Electricity: {src('ofgem', `Ofgem price cap, ${P.energie.periode}`)} ({pence(P.energie.elec)}/kWh). E-bike use: {n0(whMile)} Wh a mile, the median the makers' own range claims imply (see the method). Working weeks: 52 less 5.6 weeks of statutory holiday.</>)}
+    </>);
+  } else if (mode === 'credit') {
+    const emprunt = Math.max(0, prix - acompte), n = Number(moisCredit);
+    const m = M.mensualite(emprunt, n, apr), interets = m * n - emprunt, total = Math.min(acompte, prix) + m * n;
+    const net = M.c2w({ prix, salaire, nation }).net;
+    const MOIS_OPT = [6, 12, 18, 24, 36, 48].map((x) => ({ value: String(x), label: `${x} months` }));
+    champs = [{}, {}, {}, { options: MOIS_OPT }, {}];
+    suppose = `Example for a ${gbp(prix)} bike, ${gbp(acompte)} deposit, ${n} months at ${apr}% APR`;
+    form = grille(<>
+      <NumberField id={`${id}-prix`} label="Price of the bike" unit="£" value={prix} onChange={(x) => { t('prix'); setPrix(x); }} min={100} max={20000} />
+      <NumberField id={`${id}-acompte`} label="Deposit" unit="£" value={acompte} onChange={(x) => { t('acompte'); setAcompte(x); }} min={0} max={20000} />
+      <NumberField id={`${id}-apr`} label="APR in the offer" unit="%" value={apr} onChange={(x) => { t('apr'); setApr(x); }} min={0} max={100} decimals={1} help="0 for interest-free credit." />
+      <SelectField id={`${id}-mois`} label="Number of payments" value={moisCredit} onChange={(x) => { t('mois'); setMoisCredit(x); }} options={MOIS_OPT} />
+      <NumberField id={`${id}-salaire`} label="Salary, to compare with Cycle to Work" unit="£" value={salaire} onChange={(x) => { t('salaire'); setSalaire(x); }} min={0} max={500000} help="Not employed? Ignore the comparison." />
+    </>);
+    result = (<>
+      <Head label="Each month" value={gbp2(m)} sub={`${n} payments after a ${gbp(Math.min(acompte, prix))} deposit. The credit costs you ${gbp(interets)}.`} />
+      <Rows rows={[
+        ['Amount borrowed', gbp(emprunt)],
+        ['Interest', gbp(interets)],
+        ['Total paid, deposit included', gbp(total), true],
+        ['Same bike through Cycle to Work, handed back', gbp(net)],
+        ['Same bike through Cycle to Work, kept (hire to year 4, then the fee)', gbp(net + prix * M.tauxRachat(prix, 48))],
+      ]} />
+      <EtapeSuivante texte="Compare the total, not the monthly amount. A shop's 0% offer often asks for a deposit and a minimum price: read its representative example." lien={liens.c2w ? ['Cycle to Work with your salary', liens.c2w] : undefined} />
+      {details(<>Payment worked out from the APR as a yearly effective rate, with equal payments and no other fee. Checked against the examples printed by {src('tredz', 'Tredz')} and {src('v12', 'E-Bikeshop')}. {taxNote}</>)}
+    </>);
+  } else if (mode === 'aides') {
+    const l = aidesPour(situation, zone), argent = l.filter((a) => a.etat === 'open' && a.achat);
+    const r = M.c2w({ prix, salaire, nation: zone === 'ecosse' ? 'ecosse' : 'ruk' });
+    const SIT_OPT = Object.entries(SITUATION_NOM).map(([value, label]) => ({ value, label })), ZONE_OPT = Object.entries(ZONE_NOM).map(([value, label]) => ({ value, label }));
+    const employe = situation === 'salarie';
+    champs = [{ options: SIT_OPT }, { options: ZONE_OPT }, ...(employe ? [{}, {}] : [])];
+    suppose = `Example for someone ${{ sans: 'retired, studying or not working', indep: 'self-employed', salarie: 'employed', pro: 'asking for a business or a group' }[situation]}, ${{ autre: 'in an English town without a scheme we know of' }[zone as 'autre'] ?? `in ${ZONE_NOM[zone]}`}`;
+    form = grille(<>
+      <SelectField id={`${id}-situation`} label="You are" value={situation} onChange={(x) => { t('situation'); setSituation(x as Situation); }} options={SIT_OPT} />
+      <SelectField id={`${id}-zone`} label="Where you live or work" value={zone} onChange={(x) => { t('zone'); setZone(x as Zone); }} options={ZONE_OPT} />
+      {employe && <>{champPrix}{champSalaire}</>}
+    </>);
+    result = (<>
+      <Head label={employe ? 'Main help: Cycle to Work, through your employer' : 'Money off a purchase, as of 13 December 2026'} reponse={employe ? `About ${gbp(r.economie)} off a ${gbp(prix)} bike` : argent.length ? `Yes: ${argent[0].montant}` : 'No open grant found'} ton={employe || argent.length ? 'favorable' : 'attention'} value={employe ? `${pc(r.pct)} of the price, before any fee to keep the bike` : argent.length ? `${argent[0].nom}, to be confirmed with ${argent[0].source}` : l.some((a) => a.etat === 'open') ? 'but a bike to borrow, try or pay monthly, below' : 'nothing for individuals on the official pages we read'} />
+      {l.length > 0 && <ul data-aides className="mt-4 list-none space-y-3 p-0 text-sm text-navy-900">{l.map((a) => <li key={a.id}><strong>{a.etat === 'open' ? 'Open' : 'Closed'}</strong>: <a href={a.url} className="underline" target="_blank" rel="nofollow noopener noreferrer">{a.nom}</a>, {a.montant}.</li>)}</ul>}
+      <EtapeSuivante texte={employe ? 'Your employer has to run the scheme: ask HR first.' : situation === 'indep' ? 'If you use the bike for your business, its cost can be an allowable expense. Riding from home to work does not count.' : situation === 'pro' ? 'Apply before you buy: grants do not pay for a bike already bought.' : 'Ask your council whether it lends e-bikes: these schemes open and close with each yearly budget.'} lien={employe ? (liens.c2w ? ['Your full cost, fee included', liens.c2w] : undefined) : liens.credit ? ['What paying monthly costs', liens.credit] : undefined} />
+      {details(<>Each scheme links to the official page we read on 13 December 2026. Funds run out: confirm with the council or the fund before you count on it.</>)}
     </>);
   } else if (mode === 'charge') {
     const c = M.coutCharge(wh, elecP);

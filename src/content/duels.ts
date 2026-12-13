@@ -1,20 +1,9 @@
 /** Written duels: two bikes a buyer really hesitates between (same use, neighbouring price). Photos, who leads and the table
  *  come from lib/duel.ts; here, only what the figures do not say. Order: types and brands most searched first. */
-import { defineGuide, type PageDef, type Helpers } from '../lib/guide-types';
-import { velo, nomVelo, prixVu, type Velo } from '../lib/velos';
-
-interface T { title: string; description: string; h1: string; nav: string; card: string; intro: string; pour: [string, string]; resume: (h: Helpers) => string; faqs: Array<{ q: string; a: string }>; body: (h: Helpers) => string }
-const duel = (id: string, a: string, b: string, order: number, type: string, t: T): PageDef => defineGuide({
-  id, group: 'duels', order, duel: [velo(a).slug, velo(b).slug], pour: t.pour, related: ['compare-electric-bikes', type, 'cycle-to-work-calculator'], sources: ['taux', 'eapcFiche'],
-  en: { ...t, slug: id, intro: () => `${t.title.split(' UK')[0]} ${t.intro}`, body: (h) => `${t.body(h)}\n${tableauDuel(h, velo(a), velo(b))}`, faqs: () => t.faqs },
-});
-const SALAIRES = [32000, 45000, 60000, 110000];
-/** What each bike costs at four salaries, and what separates them once tax is off. */
-const tableauDuel = (h: Helpers, a: Velo, b: Velo) => { const net = (v: Velo, s: number) => h.M.c2w({ prix: v.priceGBP, salaire: s, duree: 18 }).net; const vieux = [a, b].find((v) => v.priceSeen); return `<h2>${vieux ? 'Each bike after tax, by salary' : 'The gap after tax, by salary'}</h2>
-${h.table(['Salary', nomVelo(a), nomVelo(b), ...(vieux ? [] : ['Difference'])], SALAIRES.map((s) => [h.gbp(s), h.gbp(net(a, s)), h.gbp(net(b, s)), ...(vieux ? [] : [h.gbp(Math.abs(net(a, s) - net(b, s)))])]), `Cost through Cycle to Work at ${vieux ? `the prices shown, the ${vieux.model}'s seen in ${vieux.priceSeen}` : 'the list prices'}, 18-month hire, England, Wales or Northern Ireland, ${h.P.taxYear}, no student loan, bike handed back.`, ['l', 'r', 'r', 'r'])}
-<p>To keep the bike, add the fee: at the four-year value, ${h.gbp(a.priceGBP * h.P.c2w.rachat.plus500[4])} for the ${a.model} and ${h.gbp(b.priceGBP * h.P.c2w.rachat.plus500[4])} for the ${b.model}.</p>`; };
-const p = (_h: Helpers, s: string) => prixVu(velo(s));
-const ecart = (h: Helpers, a: string, b: string) => h.gbp(Math.abs(velo(a).priceGBP - velo(b).priceGBP));
+import type { PageDef } from '../lib/guide-types';
+import { velo } from '../lib/velos';
+import { duel, p, ecart } from './duel-outils';
+import { DUELS_2 } from './duels-2';
 
 export const DUELS: PageDef[] = [
   duel('brompton-electric-g-line-vs-uto-pro20', 'brompton-electric-g-line', 'uto-pro20', 200, 'folding-electric-bike', {
@@ -208,4 +197,5 @@ ${h.table(['', 'Battery', 'At 15 Wh a mile', 'At 20 Wh a mile'], ['tern-quick-ha
 <h2>Within the same budget</h2>
 <p>For the price of an AGO T you are close to ${p(h, 'canyon-pathlite-on-7-suv')} for a Canyon Pathlite:ON 7 with a Bosch motor, or ${p(h, 'kalkhoff-image-3-advance')} for a Kalkhoff Image 3. Put them face to face in ${h.a('compare-electric-bikes', 'your own duel')}.</p>`,
   }),
+  ...DUELS_2,
 ];

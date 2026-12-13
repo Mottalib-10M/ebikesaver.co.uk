@@ -8,12 +8,12 @@ const cle = { price: (v: Velo) => v.priceGBP + (v.priceSeen ? 1e6 : 0), battery:
 const liste = [...bikes].sort((a, b) => cle(a) - cle(b));
 const marques = [...new Set(bikes.map((v) => v.brand))].sort((a, b) => a.localeCompare(b, 'en'));
 const cats = [...new Set(bikes.map((v) => v.category))] as Categorie[];
-const prix = [2000, 3000, 4000, 5500].filter((g) => bikes.some((v) => v.priceGBP > g) && bikes.some((v) => v.priceGBP <= g));
+const prix = [2000, 3000, 4000, 5500].filter((g) => bikes.some((v) => (v.offerGBP ?? v.priceGBP) > g) && bikes.some((v) => (v.offerGBP ?? v.priceGBP) <= g));
 const accus = [400, 500, 700].filter((g) => bikes.some((v) => (v.batteryWh ?? 0) >= g) && bikes.some((v) => (v.batteryWh ?? 0) < g));
 const PAS = 24;
 ---
 <div data-grid data-outil-liste>
-  <form class="filters m-0" onsubmit="return false" aria-label="Sort and filter the bikes">
+  <form class="filters m-0" hidden={liste.length < 3} onsubmit="return false" aria-label="Sort and filter the bikes">
     {full && <label class="f-wide">Search<input data-f="q" type="search" autocomplete="off" placeholder="e.g. Brompton" /></label>}
     <label class="f-wide">Sort by<select data-f="sort"><option value="price" selected={sort === 'price'}>List price, cheapest first</option><option value="battery" selected={sort === 'battery'}>Biggest battery</option><option value="weight" selected={sort === 'weight'}>Lightest first</option></select></label>
     <button type="button" class="filters-open" aria-expanded="false" data-open>Filters<span data-count-on></span></button>
@@ -25,7 +25,7 @@ const PAS = 24;
       {full && <label>Frame<select data-f="low"><option value="">Any frame</option><option value="1">Low, easy to step over</option></select></label>}
     </div>
   </form>
-  <p class="mb-2 mt-4 text-sm font-semibold text-navy-900" data-chrome><span data-count>{liste.length}</span> bikes</p>
+  <p class="mb-2 mt-4 text-sm font-semibold text-navy-900" data-chrome><span data-count>{liste.length}</span> {liste.length === 1 ? 'bike' : 'bikes'}</p>
   <div class="bikes" data-resultat data-list aria-live="polite" data-chrome data-step={PAS}>{liste.map((v, i) => <BikeCard v={v} full={full} cta eager={i < 4} />)}</div>
   {full && <dialog data-window class="bike-window" aria-labelledby="window-name" data-chrome><button type="button" class="window-close" data-close aria-label="Close">×</button><div data-body></div></dialog>}
   <p data-none hidden class="mt-3 font-medium text-navy-900">No bike meets every filter. Raise the price or lower the battery size.</p>
