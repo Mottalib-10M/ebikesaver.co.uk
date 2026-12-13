@@ -65,8 +65,8 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
     {/* Catalogue: the text stays before the bikes on a wide screen, and goes under them on a phone. */}
     {page.vue === 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mb-4 max-sm:order-1 max-sm:mt-6" />}
     {v && <BikeSheet v={v} />}
-    {page.visible && <div class="mb-6" set:html={page.visible(H)} />}
     {bikes && <BikeGrid bikes={bikes} full={page.vue === 'catalogue'} sort={page.grille?.sort} suite={page.gamme ? 'with a photo, the whole range below' : undefined} />}
+    {page.visible && <div class="mt-8" set:html={page.visible(H)} />}
     {page.gamme && (<section class="mt-8">
       <h2 class="mb-2 text-xl font-bold text-navy-900">{page.grille!.brand} electric bike range: starting prices, and the cost after tax</h2>
       <div data-resultat set:html={H.table(['Range', 'What it is', 'From', `Cycle to Work on ${H.gbp(H.P.exemple.valeurs.salaire)}`], page.gamme.lignes.map(([n, p, u]) => [n, u, H.gbp(p), H.gbp(H.M.c2w({ prix: p, salaire: H.P.exemple.valeurs.salaire, duree: 18 }).net)]), '', ['l', 'l', 'r', 'r'])} />
