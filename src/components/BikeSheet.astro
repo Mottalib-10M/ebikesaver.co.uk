@@ -1,36 +1,47 @@
 ---
-/** Head of a model sheet: large photo with its credit, the key figures, Cycle to Work already worked out, compare field. */
+/** Head of a model sheet: large photo with its credit; beside it the compare field and the bike in short; below, the sums
+ *  already worked out (Cycle to Work, charging). */
 import { VELOS_BRUTS, nomVelo, photoVelo, altVelo, gbpRond, coutC2W, EAPC_TEXTE, type Velo } from '../lib/velos';
-import { VIDE } from '../lib/duel';
+import { VIDE, charge } from '../lib/duel';
+import { coutCharge } from '../lib/engine/velo';
 import { route } from '../i18n/routes';
 import { displayDate } from '../lib/format';
 import { P } from '../lib/engine/params';
 interface Props { v: Velo }
 const { v } = Astro.props;
-const c = coutC2W(v), S = P.exemple.valeurs.salaire, calc = `${route('cycle-to-work-calculator', 'en')}?prix=${v.priceGBP}`;
+const S = P.exemple.valeurs.salaire, c = coutC2W(v), haut = coutC2W(v, 60000), calc = `${route('cycle-to-work-calculator', 'en')}?prix=${v.priceGBP}`;
 const autres = VELOS_BRUTS.filter((x) => x !== v).sort((a, b) => nomVelo(a).localeCompare(nomVelo(b), 'en'));
-const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh} Wh` : VIDE], ['Weight', v.weightKg ? `${v.weightKg.toLocaleString('en-GB', { maximumFractionDigits: 1 })} kg` : VIDE], ['Range claimed', v.rangeMiles ? `${v.rangeMiles} miles` : VIDE], ['Torque', v.torqueNm ? `${v.torqueNm} Nm` : VIDE]];
+const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh} Wh` : VIDE], ['Weight', v.weightKg ? `${v.weightKg.toLocaleString('en-GB', { maximumFractionDigits: 1 })} kg` : VIDE], ['Range claimed', v.rangeMiles ? `${v.rangeMiles} miles` : VIDE], ['Torque', v.torqueNm ? `${v.torqueNm} Nm` : VIDE], ['Rider and luggage', charge(v) ? `${charge(v)} kg` : VIDE], ['Gears', v.drive]];
 ---
-<form action={route('compare-electric-bikes', 'en')} method="get" class="filters sheet-compare" data-chrome>
-  <input type="hidden" name="a" value={v.slug} />
-  <label class="f-wide">{`Compare the ${v.model} with`}<select name="b" required><option value="" selected disabled>Choose a bike</option>{autres.map((x) => <option value={x.slug}>{nomVelo(x)}</option>)}</select></label>
-  <button type="submit" class="btn">Compare</button>
-</form>
 <div class="sheet">
   <figure class="m-0">
     <img src={photoVelo(v)} width={v.photo.width} height={v.photo.height} alt={altVelo(v)} fetchpriority="high" class="bike-photo" />
     <figcaption>Photo: <a href={v.photo.source} rel="nofollow noopener" target="_blank">{v.photo.author}</a>, <a href={v.photo.licenceUrl} rel="license nofollow noopener" target="_blank">{v.photo.licence}</a>, cropped and resized{v.photo.note ? `; ${v.photo.note}` : ''}.</figcaption>
   </figure>
   <div>
-    <p class="m-0"><span class="sheet-price">{gbpRond(v.priceGBP)}</span>{v.offerGBP && <span class="ml-2 text-sm">list price; on offer at {gbpRond(v.offerGBP)} when read</span>}</p>
-    <p class="m-0 text-sm text-navy-700">{v.version[0].toUpperCase() + v.version.slice(1)}. Price: <a href={v.specUrl} rel="nofollow noopener" target="_blank" class="underline">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}.</p>
-    <dl class="sheet-keys">{cles.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-    <div class="sheet-c2w" data-resultat>
-      <p class="m-0 font-bold">Through Cycle to Work, worked out</p>
-      <div class="sheet-two"><div><small>Hand it back</small><strong>{gbpRond(c.rendu)}</strong></div><div><small>Keep it, fee included</small><strong>{gbpRond(c.garde)}</strong></div></div>
-      <p class="m-0 text-sm">Example: {gbpRond(S)} a year in England, no student loan, {c.duree}-month hire ({gbpRond(c.mois)} a month less take-home pay); kept by extending the hire to year 4 and paying HMRC's 7%.</p>
-      <a href={calc} data-lien-outil class="btn mt-2">Use my own salary</a>
+    <form action={route('compare-electric-bikes', 'en')} method="get" class="filters sheet-compare" data-chrome>
+      <input type="hidden" name="a" value={v.slug} />
+      <label class="f-wide">{`Compare the ${v.model} with`}<select name="b" required><option value="" selected disabled>Choose a bike</option>{autres.map((x) => <option value={x.slug}>{nomVelo(x)}</option>)}</select></label>
+      <button type="submit" class="btn">Compare</button>
+    </form>
+    <div data-resultat>
+      <p class="m-0"><span class="sheet-price">{gbpRond(v.priceGBP)}</span>{v.offerGBP && <span class="ml-2 text-sm">list price; on offer at {gbpRond(v.offerGBP)} when read</span>}</p>
+      <dl class="sheet-keys">{cles.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
     </div>
+    <p class="m-0 text-sm text-navy-700">{v.version[0].toUpperCase() + v.version.slice(1)}. Price: <a href={v.specUrl} rel="nofollow noopener" target="_blank" class="underline">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}.</p>
     <p class="mb-0 mt-2 text-sm"><strong>UK e-bike limits:</strong> {EAPC_TEXTE[v.eapc]}. <a href={route('electric-bike-laws-uk', 'en')} class="underline">Check a plate</a></p>
   </div>
 </div>
+<section class="mt-8">
+  <h2 class="mb-3 text-xl font-bold text-navy-900">Worked out: Cycle to Work and charging</h2>
+  <div class="sheet-c2w">
+    <div class="sheet-four">
+      <div><small>Hand it back after the hire</small><strong>{gbpRond(c.rendu)}</strong></div>
+      <div><small>Keep it, fee included</small><strong>{gbpRond(c.garde)}</strong></div>
+      <div><small>Keep it, higher rate (£60,000)</small><strong>{gbpRond(haut.garde)}</strong></div>
+      <div><small>One full charge</small><strong>{v.batteryWh ? `${Math.round(coutCharge(v.batteryWh))}p` : VIDE}</strong></div>
+    </div>
+    <p class="m-0 text-sm">Example, not your result: {gbpRond(S)} a year in England, no student loan, {c.duree} payments ({gbpRond(c.mois)} a month less take-home pay). Kept: the hire is extended to year 4 without more payments, then you pay HMRC's value, {P.c2w.rachat.plus500[4] * 100}% of the price. Electricity at the price cap, {P.energie.elec}p a kWh.</p>
+    <a href={calc} data-lien-outil class="btn mt-2">Use my own salary</a>
+  </div>
+</section>

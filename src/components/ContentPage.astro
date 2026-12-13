@@ -36,8 +36,8 @@ const v = page.velo ? velo(page.velo) : null;
 const duel = page.duel?.map(velo);
 const hrefs = Object.fromEntries((page.vue === 'comparer' ? VELOS_BRUTS : duel ?? []).map((b) => [b.slug, hrefVelo(b)]));
 const calc = route('cycle-to-work-calculator', lang), comparer = route('compare-electric-bikes', lang);
-const bikes = page.vue === 'catalogue' ? VELOS_BRUTS : page.grille ? VELOS_BRUTS.filter((b) => (!page.grille!.cat || b.category === page.grille!.cat) && (!page.grille!.max || (b.offerGBP ?? b.priceGBP) <= page.grille!.max)) : null;
-const sesDuels = PAGES.filter((p) => p.duel && (v ? p.duel.includes(v.slug) : page.grille?.cat && velo(p.duel[0]).category === page.grille.cat && velo(p.duel[1]).category === page.grille.cat));
+const bikes = page.vue === 'catalogue' ? VELOS_BRUTS : page.grille ? VELOS_BRUTS.filter((b) => (!page.grille!.cat || b.category === page.grille!.cat) && (!page.grille!.brand || b.brand === page.grille!.brand) && (!page.grille!.max || (b.offerGBP ?? b.priceGBP) <= page.grille!.max)) : null;
+const sesDuels = PAGES.filter((p) => p.duel && (v ? p.duel.includes(v.slug) : page.grille?.brand ? p.duel.some((s) => velo(s).brand === page.grille!.brand) : page.grille?.cat && p.duel.every((s) => velo(s).category === page.grille!.cat)));
 const autresDuels = duel ? PAGES.filter((p) => p.duel && p.id !== page.id).sort((a, b) => Number(velo(b.duel![0]).category === duel[0].category) - Number(velo(a.duel![0]).category === duel[0].category)).slice(0, 3) : [];
 const ecrits = Object.fromEntries(PAGES.filter((p) => p.duel).map((p) => [[...p.duel!].sort().join('|'), route(p.id, lang)]));
 /** Type page with few written duels: neighbouring prices, opened in the comparison tool. */
@@ -49,6 +49,7 @@ if (v) jsonLd.push(JSON.stringify({ '@context': 'https://schema.org', '@type': '
 if (faqs.length) jsonLd.push(faqSchema(faqs, lang));
 const related = page.related.filter((id) => ROUTES.some((r) => r.id === id)).map((id) => ({ href: route(id, lang), name: label(id, lang), description: pageById(id)?.[lang].card ?? '' }));
 const sources = [...page.sources.map((k) => ({ name: SOURCES[k].label, url: SOURCES[k].url })), ...[...(v ? [v] : []), ...(duel ?? [])].map((b) => ({ name: `${nomVelo(b)}: ${b.priceSource} (read on ${H.date(b.specRead)})`, url: b.specUrl }))];
+const autres = (a: (typeof VELOS_BRUTS)[number]) => VELOS_BRUTS.filter((b) => b !== a).sort((b, c) => nomVelo(b).localeCompare(nomVelo(c), 'en'));
 const methodHref = route('method', lang);
 const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.category].toLowerCase()} bikes`;
 ---
@@ -66,30 +67,36 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
     {bikes && <BikeGrid bikes={bikes} full={page.vue === 'catalogue'} sort={page.grille?.sort} />}
     {page.vue === 'comparer' && <div data-outil-duel><OwnDuel client:load start={['brompton-electric-g-line', 'uto-pro20']} hrefs={hrefs} written={ecrits} costs={Object.fromEntries(VELOS_BRUTS.map((b) => [b.slug, [gbpRond(coutC2W(b).rendu), gbpRond(coutC2W(b).garde)] as [string, string]]))} calculator={calc} /></div>}
     {duel && (<>
-      <Ring a={duel[0]} b={duel[1]} hrefs={hrefs} />
-      <h2 class="mb-3 mt-6 text-xl font-bold text-navy-900">Who leads, on the published figures</h2>
-      <div data-resultat><Leads a={duel[0]} b={duel[1]} /></div>
+      <form action={comparer} method="get" class="filters sheet-compare" data-chrome>
+        <input type="hidden" name="a" value={duel[0].slug} />
+        <label class="f-wide">{`Compare the ${duel[0].model} with another bike`}<select name="b" required><option value="" selected disabled>Choose a bike</option>{autres(duel[0]).map((b) => <option value={b.slug}>{nomVelo(b)}</option>)}</select></label>
+        <button type="submit" class="btn">Compare</button>
+      </form>
+      <div data-resultat><Ring a={duel[0]} b={duel[1]} hrefs={hrefs} /></div>
+      <h2 class="mb-3 mt-8 text-xl font-bold text-navy-900">{x.title.split(' UK')[0]} in the UK: every figure</h2>
+      <Table a={duel[0]} b={duel[1]} />
+      <Sources a={duel[0]} b={duel[1]} />
+      <h2 class="mb-3 mt-8 text-xl font-bold text-navy-900">Who leads, on the published figures</h2>
+      <Leads a={duel[0]} b={duel[1]} />
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Which one for whom?</h2>
       <ul class="m-0 list-none space-y-2 p-0 text-navy-900">{duel.map((b, i) => <li><a href={hrefs[b.slug]} class="font-semibold text-accent-700 underline">{nomVelo(b)}</a>: {page.pour![i]}</li>)}</ul>
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
       <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan. Kept: hire extended to year 4, then {H.pc(H.P.c2w.rachat.plus500[4])} of the price.</p>
       <div class="leads wins">{duel.map((b, i) => <div class:list={[{ 'win-b': i === 1 }]}><small>{nomVelo(b)}</small><strong>{gbpRond(coutC2W(b).rendu)} handed back</strong><span>{gbpRond(coutC2W(b).garde)} if you keep it, fee included. <a href={`${calc}?prix=${b.priceGBP}`} data-lien-outil class="underline">With my salary</a></span></div>)}</div>
-      <h2 class="mb-3 mt-8 text-xl font-bold text-navy-900">{x.title.split(' UK')[0]} in the UK: every figure</h2>
-      <Table a={duel[0]} b={duel[1]} />
-      <Sources a={duel[0]} b={duel[1]} />
+      <p class="mt-4"><a href={`${comparer}?a=${duel[0].slug}&b=${duel[1].slug}`} class="font-semibold text-accent-700 underline">Change one of the two bikes</a></p>
     </>)}
     {page.cas && (<>
       <div class="leads" data-resultat>{page.cas.liste(H).map((c) => <div><small>{c.titre}</small><strong>{c.reponse}</strong><span>{c.detail}</span></div>)}</div>
       <p class="mt-4"><a href={`${route(page.cas.outil, lang)}?${page.cas.params}`} data-lien-outil class="btn">{page.cas.texte}</a></p>
     </>)}
+    {v && (<section class="mt-8">
+      <h2 class="mb-3 text-xl font-bold text-navy-900">{nomVelo(v)} in the UK: all the figures</h2>
+      <dl class="figures sheet-all">{donnees(v).map(([a, b]) => <div><dt class="text-sm text-navy-700">{a}</dt><dd class="m-0">{b}</dd></div>)}</dl>
+    </section>)}
     {v && points.length > 0 && (<section class="mt-8">
       <h2 class="text-xl font-bold text-navy-900">Strong and weak points, on paper</h2>
       <p class="mt-1 text-sm text-navy-700">Against the other {bikesDuType(v)} on this site that publish the same figure.</p>
       <div class="mt-3 grid gap-4 sm:grid-cols-2">{[true, false].map((b) => <div><p class="m-0 font-bold">{b ? 'Strong' : 'Weak'}</p><ul class="m-0 list-none p-0">{points.filter((p) => p.bon === b).map((p) => <li>{p.texte}</li>)}{!points.some((p) => p.bon === b) && <li>No clear {b ? 'strong' : 'weak'} point among similar bikes.</li>}</ul></div>)}</div>
-    </section>)}
-    {v && (<section class="mt-8">
-      <h2 class="mb-3 text-xl font-bold text-navy-900">{nomVelo(v)} in the UK: all the figures</h2>
-      <dl class="figures sheet-all">{donnees(v).map(([a, b]) => <div><dt class="text-sm text-navy-700">{a}</dt><dd class="m-0">{b}</dd></div>)}</dl>
     </section>)}
     {page.vue !== 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mt-6 mb-3" />}
     <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a>, an independent publisher with no link to any bike shop, maker or Cycle to Work provider. · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>

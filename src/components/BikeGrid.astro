@@ -76,8 +76,8 @@ const PAS = 24;
       if (!c || c.parentElement !== list) return;
       $<HTMLFormElement>('form').reset(); limit = Infinity; run(); c.scrollIntoView({ block: 'center', behavior: 'instant' }); show(c);
     };
-    const brand = new URLSearchParams(location.search).get('brand'), sel = w.querySelector<HTMLSelectElement>('[data-f="brand"]');
-    if (brand && sel) sel.value = brand;
+    const asked = new URLSearchParams(location.search);
+    for (const k of ['brand', 'price']) { const sel = w.querySelector<HTMLSelectElement>(`[data-f="${k}"]`); if (sel && [...sel.options].some((o) => o.value === asked.get(k))) sel.value = asked.get(k)!; }
     run(); goTo(); addEventListener('hashchange', goTo);
   });
 </script>
