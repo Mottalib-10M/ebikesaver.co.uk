@@ -31,6 +31,7 @@ const besoins: Array<[string, string, string, string]> = [
   ['cargo-bike', 'urban-arrow-family', 'Carry children or shopping', 'Cargo bikes'],
   ['electric-mountain-bike', 'moustache-game-160-7', 'Ride off road', 'Electric mountain bikes'],
 ];
+const exemples: Array<[number, 'ruk' | 'ecosse', string]> = [[32000, 'ruk', 'England'], [48000, 'ecosse', 'Scotland'], [60000, 'ruk', 'England']];
 const marques = [...new Set(VELOS_BRUTS.map((v) => v.brand))].sort((a, b) => a.localeCompare(b, 'en'));
 const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to-work-scotland', 'cycle-to-work-student-loan', 'e-bike-vs-car', 'electric-bike-insurance', 'e-bike-throttle-uk', 'electric-bike-battery'];
 ---
@@ -60,6 +61,9 @@ const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to
   </script>
   <section data-chrome class="home-row"><div class="row-head"><h2>E-bikes from brands you know</h2><a href={tous} data-all>All {N} e-bikes</a></div><div class="bikes short">{CONNUS.map((v, i) => <BikeCard v={v} eager={i < 4} />)}</div></section>
   <section data-chrome class="home-row"><div class="row-head"><h2>The least expensive</h2><a href={route('cheap-electric-bike', lang)}>{label('cheap-electric-bike', lang)}</a></div><div class="bikes">{moinsChers.map((v) => <BikeCard v={v} />)}</div></section>
+  <section data-chrome class="home-row"><div class="row-head"><h2>A £3,000 e-bike through Cycle to Work</h2><a href={route('cycle-to-work-calculator', lang)}>With my salary</a></div>
+    <dl class="leads m-0">{exemples.map(([s, n, nom]) => { const r = H.M.c2w({ prix: 3000, salaire: s, nation: n }); return <div><dt>{H.gbp(s)}, {nom}</dt><dd class="m-0"><strong>{H.gbp(r.net)}</strong><span>{H.gbp(r.economie)} saved</span></dd></div>; })}</dl>
+    <p class="mt-2 text-sm text-navy-700">Twelve-month hire, no student loan, bike handed back. To keep it, add {H.pc(H.P.c2w.rachat.plus500[0])} of the price after a year, or {H.pc(H.P.c2w.rachat.plus500[4])} after four.</p></section>
   <section data-chrome class="home-row"><div class="row-head"><h2>What will you use it for?</h2></div><div class="needs">{besoins.map(([id, s, t, d]) => { const v = velo(s); return <a href={route(id, lang)} class="need"><img src={photoVelo(v, true)} width="480" height={Math.round(480 * v.photo.height / v.photo.width)} alt="" loading="lazy" decoding="async" /><strong>{t}</strong><small>{d}</small></a>; })}</div></section>
   <section data-chrome class="home-row"><div class="row-head"><h2>Two bikes, one choice</h2><a href={comparer}>Your own duel</a></div><div class="duels">{PAGES.filter((p) => p.duel).slice(0, 3).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div></section>
   <section data-chrome class="home-row"><div class="row-head"><h2>By brand</h2></div><div class="brands">{marques.map((m) => <a href={`${tous}?brand=${encodeURIComponent(m)}`}>{m}</a>)}</div></section>

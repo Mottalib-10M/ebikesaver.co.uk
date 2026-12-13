@@ -26,7 +26,7 @@ export default function OwnDuel({ start, hrefs, written, costs, calculator }: Pr
         {a.category !== b.category && <p className="mt-2 text-sm text-navy-900">Two different types ({CATEGORIE_NOM[a.category].toLowerCase()}, {CATEGORIE_NOM[b.category].toLowerCase()}): decide on the use first, then on the figures.</p>}
         {page && <p className="mt-3 font-medium"><a href={page} className="text-accent-700 underline">Read our full comparison of these two bikes</a></p>}
       </div>
-      <h2 className="mb-3 mt-8 text-xl font-bold text-navy-900">Every figure side by side</h2>
+      <h2 className="mb-3 mt-8 text-xl font-bold text-navy-900">Compare electric bikes: every figure</h2>
       <Table a={a} b={b} />
       <h2 className="mb-2 mt-8 text-xl font-bold text-navy-900">Which one for whom?</h2>
       <Who a={a} b={b} hrefs={hrefs} />

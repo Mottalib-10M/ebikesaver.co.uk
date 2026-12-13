@@ -60,8 +60,9 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
   </Fragment>
   <article>
     {v && <BikeSheet v={v} />}
+    {page.vue === 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mb-4" />}
     {bikes && <BikeGrid bikes={bikes} full={page.vue === 'catalogue'} sort={page.grille?.sort} />}
-    {page.vue === 'comparer' && <OwnDuel client:load start={['brompton-electric-g-line', 'uto-pro20']} hrefs={hrefs} written={ecrits} costs={Object.fromEntries(VELOS_BRUTS.map((b) => [b.slug, gbpRond(coutC2W(b).rendu)]))} calculator={calc} />}
+    {page.vue === 'comparer' && <div data-outil><OwnDuel client:load start={['brompton-electric-g-line', 'uto-pro20']} hrefs={hrefs} written={ecrits} costs={Object.fromEntries(VELOS_BRUTS.map((b) => [b.slug, gbpRond(coutC2W(b).rendu)]))} calculator={calc} /></div>}
     {duel && (<>
       <Ring a={duel[0]} b={duel[1]} hrefs={hrefs} />
       <h2 class="mb-3 mt-6 text-xl font-bold text-navy-900">Who leads, on the published figures</h2>
@@ -71,7 +72,7 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
       <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan, bike handed back at the end.</p>
       <div class="leads">{duel.map((b) => <div><small>{nomVelo(b)}</small><strong>{gbpRond(coutC2W(b).rendu)}</strong><span><a href={`${calc}?prix=${b.priceGBP}`} data-lien-outil class="underline">With my salary</a></span></div>)}</div>
-      <h2 class="mb-3 mt-8 text-xl font-bold text-navy-900">Every figure side by side</h2>
+      <h2 class="mb-3 mt-8 text-xl font-bold text-navy-900">{x.title.split(' UK')[0]} in the UK: every figure</h2>
       <Table a={duel[0]} b={duel[1]} />
       <Sources a={duel[0]} b={duel[1]} />
     </>)}
@@ -79,16 +80,16 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
       <div class="leads" data-resultat>{page.cas.liste(H).map((c) => <div><small>{c.titre}</small><strong>{c.reponse}</strong><span>{c.detail}</span></div>)}</div>
       <p class="mt-4"><a href={`${route(page.cas.outil, lang)}?${page.cas.params}`} data-lien-outil class="btn">{page.cas.texte}</a></p>
     </>)}
-    {v && points.length > 0 && (<section class="mt-8" data-chrome>
+    {v && points.length > 0 && (<section class="mt-8">
       <h2 class="text-xl font-bold text-navy-900">Strong and weak points, on paper</h2>
       <p class="mt-1 text-sm text-navy-700">Against the other {bikesDuType(v)} on this site that publish the same figure.</p>
       <div class="mt-3 grid gap-4 sm:grid-cols-2">{[true, false].map((b) => <div><p class="m-0 font-bold">{b ? 'Strong' : 'Weak'}</p><ul class="m-0 list-none p-0">{points.filter((p) => p.bon === b).map((p) => <li>{p.texte}</li>)}{!points.some((p) => p.bon === b) && <li>Nothing in the {b ? 'top' : 'bottom'} third.</li>}</ul></div>)}</div>
     </section>)}
-    {v && (<section class="mt-8" data-chrome>
-      <h2 class="mb-3 text-xl font-bold text-navy-900">All the figures</h2>
+    {v && (<section class="mt-8">
+      <h2 class="mb-3 text-xl font-bold text-navy-900">{nomVelo(v)} in the UK: all the figures</h2>
       <dl class="duel-table">{donnees(v).map(([a, b]) => <div><dt class="text-sm text-navy-700">{a}</dt><dd class="m-0">{b}</dd></div>)}</dl>
     </section>)}
-    <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mt-6 mb-3" />
+    {page.vue !== 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mt-6 mb-3" />}
     <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a>, an independent publisher with no link to any bike shop, maker or Cycle to Work provider. · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
   </article>
   {sesDuels.length > 0 && <section class="mt-8" data-chrome><div class="row-head"><h2>Compared with</h2><a href={v ? `${comparer}?a=${v.slug}` : comparer}>Your own duel</a></div><div class="duels">{sesDuels.slice(0, 3).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div></section>}

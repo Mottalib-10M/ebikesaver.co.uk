@@ -66,6 +66,8 @@ ${salaires(h, v, [35000, 45000, 60000, 110000])}
 <p>On ${h.gbp(32000)} a twelve-month hire would take too much out of the pay to stay above the minimum wage, so the example at the top of the page uses ${coutC2W(v).duree} months.</p>
 <h2>A second car, or a box bike</h2>
 <p>Families rarely buy an Urban Arrow instead of a bike; they buy it instead of a car. Put your own miles in the ${h.a('e-bike-vs-car', 'car comparison')}, then add the insurance, the tax and the MOT the second car costs you. Theft cover deserves the same care: see ${h.a('electric-bike-insurance', 'e-bike insurance')}.</p>
+<h2>Before you sign the hire</h2>
+<p>Ask the dealer for the length, the width and the turning circle, and chalk them on your drive. Ask who collects the bike if it breaks down: a 50 kg bike does not go in a hatchback.</p>
 <h2>The other box</h2>
 <p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Gazelle Makki Load')} carries the same total weight for ${h.gbp(v.priceGBP - velo('gazelle-makki-load').priceGBP)} less.</p>`,
   }),
@@ -85,6 +87,8 @@ ${salaires(h, v, [35000, 45000, 60000, 110000])}
 ${salaires(h, v, [32000, 45000, 60000, 110000])}
 <h2>Keeping it</h2>
 <p>If you buy the bike when the hire ends, HMRC accepts ${h.gbp(v.priceGBP * h.P.c2w.rachat.plus500[0])} after one year or ${h.gbp(v.priceGBP * h.P.c2w.rachat.plus500[4])} after four. On a family bike you will keep until the children cycle alone, the four-year route is the one to ask about: ${h.a('cycle-to-work-ownership-fee', 'ownership fee')}.</p>
+<h2>A test ride that tells you something</h2>
+<p>Put the children in. Start on a slope, stop at a kerb, turn in a side street. An empty box bike rides well on any forecourt; it is the loaded one you are buying.</p>
 <h2>Where it stands among box bikes</h2>
 <p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Urban Arrow Family')} is dearer and has a stronger motor. The three-wheelers, Chike and Cube, do not need balancing at a standstill, at ${h.gbp(velo('chike-e-kids').priceGBP)} and ${h.gbp(velo('cube-trike-family-hybrid').priceGBP)}. All are on the ${h.a('cargo-bike', 'cargo bike page')}.</p>`,
   }),
@@ -104,6 +108,8 @@ ${salaires(h, v, [32000, 45000, 60000, 110000])}
 ${salaires(h, v, [27000, 32000, 45000, 60000])}
 <h2>Theft: the hire goes on</h2>
 <p>A VanMoof is recognised by everyone, thieves included. If it disappears during a Cycle to Work hire, the deductions from your pay carry on. The alarm and the tracking help, but they are not insurance: look at ${h.a('electric-bike-insurance', 'what cover is worth having')} and at ${h.a('cycle-to-work-leaving-job', 'what you still owe during the hire')}.</p>
+<h2>One size, two frames</h2>
+<p>VanMoof does not sell sizes: you are within the range of the straight frame or of the low one. At either end of it, ride the bike before you order, since the bars cannot be moved as freely as on an ordinary bike, and bring the shoes and the bag you commute with.</p>
 <h2>Its natural rival</h2>
 <p>The ${h.a('vanmoof-s6-vs-cowboy-cross', 'Cowboy Cross')} costs ${h.gbp(velo('cowboy-cross').priceGBP - v.priceGBP)} more and has a battery you can take out.</p>`,
   }),
@@ -117,12 +123,14 @@ ${salaires(h, v, [27000, 32000, 45000, 60000])}
     faqs: (h, v) => [
       { q: 'Vado 3 or Tero 4.0?', a: 'The Tero is the older, cheaper bike with a suspension fork and wide tyres, at home on towpaths and bridleways. The Vado 3 is the newer road commuter, with the stronger motor and the bigger battery. If your whole route is tarmac and hilly, the Vado; if part of it is gravel, try the Tero first.' },
       { q: 'Is an 810 W motor legal?', a: `810 W is the peak. The limit is ${h.P.eapc.watts} W of continuous rated power, and help must stop at ${h.P.eapc.mph} mph. Read the plate on the frame, or ask the shop to show it to you: it is the plate that counts if you are stopped, or if an insurer asks.` },
-      { q: 'What does it cost to charge?', a: `About ${h.num(h.M.coutCharge(v.batteryWh!), 0)}p for a full charge at the price cap of ${h.P.energie.periode}. Once a week all year round, that is about ${h.gbp(h.M.coutCharge(v.batteryWh!) * 52 / 100)}. The battery can be charged on the bike or taken out.` },
+      { q: 'What does it cost to charge?', a: `About ${h.num(h.M.coutCharge(v.batteryWh!), 0)}p for a full charge at the price cap of ${h.P.energie.periode}. Once a week all year round, that is about ${h.gbp(h.M.coutCharge(v.batteryWh!) * 52 / 100)}. On an off-peak night rate it would be a third of that or less: type your own rate in the charging calculator.` },
     ],
     body: (h, v) => `<h2>What the Vado 3 costs you, by salary</h2>
 ${salaires(h, v, [28000, 32000, 45000, 60000, 110000])}
 <h2>Who needs 840 Wh?</h2>
 <p>Someone who rides ten miles each way in winter, on hills, and cannot charge at work. At 20 Wh a mile, the round trip uses 400 Wh, so the battery lasts two days with a margin. For five flat miles each way, half the battery would do and the bike would be lighter: the ${h.a('electric-bike-battery', 'battery page')} sizes it for your trip.</p>
+<h2>Getting it home</h2>
+<p>At nearly 29 kg the Vado needs a towbar rack rated for two heavy bikes, not a roof rack, and a ground-floor place to sleep. Ask the shop for the weight in your size.</p>
 <h2>Keeping the bike</h2>
 <p>HMRC's value is ${h.gbp(v.priceGBP * h.P.c2w.rachat.plus500[0])} after a year and ${h.gbp(v.priceGBP * h.P.c2w.rachat.plus500[4])} after four. The ${h.a('cycle-to-work-ownership-fee', 'ownership fee page')} explains why most providers suggest waiting.</p>`,
   }),
@@ -140,10 +148,12 @@ ${salaires(h, v, [28000, 32000, 45000, 60000, 110000])}
     ],
     body: (h, v) => `<h2>What the PRO20 costs you, by salary</h2>
 ${salaires(h, v, [24000, 32000, 45000, 60000])}
+<h2>Why 21 kg is the number to test</h2>
+<p>Lift the bike as you would on your own trip: up a footbridge, onto a train, into a boot. If the lift is short, 21 kg is a nuisance; if it is a daily flight of stairs, look for a lighter folder or a lighter route. Taking the seatpost battery out first helps, but then you carry two things. And check your height against the size chart, since the seatpost that holds the battery also sets how high the saddle goes.</p>
 <h2>Train, boot or cupboard</h2>
 <p>Folding bikes are bought for a place: the luggage rack of a train, the boot of a car, the cupboard of a flat. Measure yours, then fold the bike in the shop and compare. If you change trains every day, the fold matters more than the ride; if the bike only sleeps in the hall, the ride matters more. Our ${h.a('brompton-electric-g-line-vs-uto-pro20', 'comparison with the Brompton G Line')} looks at both.</p>
 <h2>The running cost</h2>
-<p>A full charge costs about ${h.num(h.M.coutCharge(v.batteryWh!), 0)}p. The belt saves a chain and its oil. What remains is tyres, brake pads and, one day, a battery.</p>`,
+<p>A full charge costs about ${h.num(h.M.coutCharge(v.batteryWh!), 0)}p. The belt saves a chain and its oil. What remains is tyres, brake pads and, one day, a battery, which here costs more than a plain one because it is also the seatpost.</p>`,
   }, ['taux', 'eapcFiche', 'ofgem']),
   fiche('tenways-cgo600-pro', 120, ['cheap-electric-bike', 'electric-hybrid-bike', 'cycle-to-work-scheme'], {
     card: 'Light single-speed with a belt: £1,599 list, £1,199 on offer, 18 kg.',
@@ -155,12 +165,14 @@ ${salaires(h, v, [24000, 32000, 45000, 60000])}
     faqs: (h, v) => [
       { q: 'Can it climb hills with one gear?', a: 'Gentle ones. With a single gear and 40 Nm in the rear wheel, a long climb above about 8% becomes hard work, and you cannot change down. If your commute has one, try that very street before buying, or choose a bike with gears and a motor at the pedals.' },
       { q: 'Is it within the £1,000 Cycle to Work limit?', a: `No, neither at the list price nor at ${h.gbp(v.offerGBP!)}. An employer without FCA authorisation can only hire goods worth up to £1,000; most use a provider that has it. The list price is what our example uses; on offer, your cost falls in proportion.` },
-      { q: 'CGO600, CGO600 Pro or CGO009?', a: `The plain CGO600 was £1,099 on the same day. The Pro has a battery you can take out. The CGO009, at ${h.gbp(velo('tenways-cgo009').priceGBP)}, is heavier, with connected functions. For most flat commutes the Pro is enough.` },
+      { q: 'CGO600, CGO600 Pro or CGO009?', a: `The plain CGO600 was £1,099 on the same day. The Pro has a battery you can take out. The CGO009, at ${h.gbp(velo('tenways-cgo009').priceGBP)}, is heavier, with connected functions. For most flat commutes the Pro is enough, and it is the lightest of the three to carry upstairs.` },
     ],
     body: (h, v) => `<h2>What the CGO600 Pro costs you, by salary</h2>
 ${salaires(h, v, [22000, 25000, 32000, 45000])}
 <h2>List price or offer?</h2>
 <p>We keep the list price in every sum, because offers come and go and a comparison needs the same basis for all. At ${h.gbp(v.offerGBP!)}, the example employee on ${h.gbp(32000)} would pay about ${h.gbp(h.M.c2w({ prix: v.offerGBP!, salaire: 32000 }).net)} instead of ${h.gbp(h.M.c2w({ prix: v.priceGBP, salaire: 32000 }).net)}. Check that your provider accepts an online shop and its sale price: some do not.</p>
+<h2>What you give up at this price</h2>
+<p>No gears, a small battery and a hard ride on broken tarmac, since there is no suspension and the tyres are slim. If your route has potholes or a canal path, a bike with wider tyres will feel better after a month, even if it is seven kilos heavier.</p>
 <h2>Other bikes for the same money</h2>
 <p>The ${h.a('cheap-electric-bike', 'cheaper e-bikes page')} lists what else is sold at £2,000 or less, with the legal checks to make on any bargain.</p>`,
   }),

@@ -10,7 +10,7 @@ const GROUP_LONG: Record<Group, string> = { c2w: 'Cycle to Work scheme', rules: 
 export const label = (id: string, _lang: Locale = 'en') => CORE[id] ?? pageById(id)?.en.nav ?? id;
 const link = (id: string, lang: Locale): NavLink => ({ href: route(id, lang), label: label(id, lang) });
 /** Short menu only: pages a first-time visitor rarely needs stay in the footer (testers, tour 03: menu too long). */
-const HORS_MENU = (p: { group: Group; velo?: string }) => p.group === 'duels' || !!p.velo;
+const HORS_MENU = (p: { id: string; group: Group; velo?: string }) => p.group === 'duels' || !!p.velo || p.id === 'cycle-to-work-2027';
 const inGroup = (g: Group, lang: Locale, court = false) => PAGES.filter((p) => p.group === g && !(court && HORS_MENU(p))).sort((a, b) => a.order - b.order).map((p) => link(p.id, lang));
 export const navCategories = (lang: Locale, court = true): NavCategory[] => GROUPS.map((g) => ({ label: (court ? GROUP_LABEL : GROUP_LONG)[g], sub: GROUP_SUB[g], links: inGroup(g, lang, court) })).filter((c) => c.links.length);
 export const navDirect = (lang: Locale): NavLink[] => [link('about', lang)];

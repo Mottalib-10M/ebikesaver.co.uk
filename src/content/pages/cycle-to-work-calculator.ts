@@ -16,7 +16,7 @@ export default defineGuide({
       { q: 'Why is my saving not 32% or 42%?', a: `Because the rates have changed. Employee National Insurance is ${h.pc(h.P.ni.taux)} in ${h.P.taxYear}, so a basic rate taxpayer saves ${h.pc(0.2 + h.P.ni.taux)} and not the 32% still printed on many shop sites. A higher rate taxpayer saves ${h.pc(0.4 + h.P.ni.tauxHaut)}. If the price takes you across a threshold, the calculator splits it.` },
       { q: 'Does a longer hire save more?', a: 'It saves the same share but takes less each month, which helps when the sacrifice brings you close to the minimum wage. With a hire of more than a year, the saving on the later months follows the tax rates of those months; the calculator assumes they stay as they are today.' },
     ],
-    body: (h) => `<h2>The same bike on six salaries</h2>
+    body: (h) => `<h2>Cycle to Work calculator: the same bike on six salaries</h2>
 ${tableSalaires(h, 3000, `A ${h.gbp(3000)} e-bike, 12-month hire, England, Wales or Northern Ireland, ${h.P.taxYear}, no student loan, before any end-of-hire fee.`)}
 <h2>Read the result with the rules</h2>
 <p>A saving is only yours if your employer runs the scheme and the bike is a legal one. The ${h.a('cycle-to-work-scheme', 'scheme rules')} say who can join; the ${h.a('electric-bike-laws-uk', 'e-bike checker')} tells you whether a bike is a bicycle in law. The bike list gives a price to start from: ${h.a('electric-bikes', 'all e-bikes')}.</p>`,

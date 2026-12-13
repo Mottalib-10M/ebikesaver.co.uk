@@ -12,7 +12,7 @@ const prix = [2000, 3000, 4000, 5500].filter((g) => bikes.some((v) => v.priceGBP
 const accus = [400, 500, 700].filter((g) => bikes.some((v) => (v.batteryWh ?? 0) >= g) && bikes.some((v) => (v.batteryWh ?? 0) < g));
 const PAS = 24;
 ---
-<div data-grid>
+<div data-grid data-outil>
   <form class="filters m-0" onsubmit="return false" aria-label="Sort and filter the bikes">
     {full && <label class="f-wide">Search<input data-f="q" type="search" autocomplete="off" placeholder="e.g. Brompton" /></label>}
     <label class="f-wide">Sort by<select data-f="sort"><option value="price" selected={sort === 'price'}>Price, cheapest first</option><option value="battery" selected={sort === 'battery'}>Biggest battery</option><option value="weight" selected={sort === 'weight'}>Lightest first</option></select></label>
