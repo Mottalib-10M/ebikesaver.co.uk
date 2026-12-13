@@ -26,7 +26,8 @@ const PAS = 24;
     </div>
   </form>
   <p class="mb-2 mt-4 text-sm font-semibold text-navy-900" data-chrome><span data-count>{liste.length}</span> bikes</p>
-  <div class="bikes" data-resultat data-list aria-live="polite" data-chrome data-step={PAS}>{liste.map((v, i) => <BikeCard v={v} full={full} eager={i < 4} />)}</div>
+  <div class="bikes" data-resultat data-list aria-live="polite" data-chrome data-step={PAS}>{liste.map((v, i) => <BikeCard v={v} full={full} cta eager={i < 4} />)}</div>
+  {full && <dialog data-window class="bike-window" aria-labelledby="window-name" data-chrome><button type="button" class="window-close" data-close aria-label="Close">×</button><div data-body></div></dialog>}
   <p data-none hidden class="mt-3 font-medium text-navy-900">No bike meets every filter. Raise the price or lower the battery size.</p>
   <button type="button" class="more-bikes" data-more hidden>Show more bikes</button>
 </div>
@@ -54,11 +55,26 @@ const PAS = 24;
     w.addEventListener('change', again); w.querySelector('[data-f="q"]')?.addEventListener('input', again);
     more.addEventListener('click', () => { limit += step; run(); });
     open.addEventListener('click', () => open.setAttribute('aria-expanded', String(open.getAttribute('aria-expanded') !== 'true')));
-    /** Link to a bike without a sheet (#slug): show its card, unfolded. */
+    /** Bike without a sheet: a click anywhere on the card opens every figure in a window. */
+    const win = w.querySelector<HTMLDialogElement>('[data-window]');
+    const show = (c: HTMLElement) => {
+      if (!win || !c.querySelector('details')) return;
+      const img = c.querySelector('img')!.cloneNode() as HTMLImageElement, h = document.createElement('h2');
+      img.sizes = '(max-width: 760px) 100vw, 720px'; img.loading = 'eager';
+      h.id = 'window-name'; h.textContent = c.dataset.name!;
+      win.querySelector('[data-body]')!.replaceChildren(img, h, ...['.bike-price', '.bike-facts', '.bike-actions', 'dl', '.bike-source'].map((s) => c.querySelector(s)!.cloneNode(true)));
+      if (!win.open) win.showModal();
+      win.scrollTop = 0;
+    };
+    list.addEventListener('click', (e) => { const s = (e.target as HTMLElement).closest('summary'); if (s && win) { e.preventDefault(); show(s.closest<HTMLElement>('.bike')!); } });
+    win?.addEventListener('click', (e) => { if (e.target === win || (e.target as HTMLElement).closest('[data-close]')) win.close(); });
+    // The address loses its #slug on closing, so that the same link opens the window again.
+    win?.addEventListener('close', () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
+    /** Link to a bike without a sheet (#slug): show its card and open its window. */
     const goTo = () => {
       const c = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
       if (!c || c.parentElement !== list) return;
-      $<HTMLFormElement>('form').reset(); limit = Infinity; run(); c.querySelector('details')?.setAttribute('open', ''); c.scrollIntoView({ block: 'start', behavior: 'instant' });
+      $<HTMLFormElement>('form').reset(); limit = Infinity; run(); c.scrollIntoView({ block: 'center', behavior: 'instant' }); show(c);
     };
     const brand = new URLSearchParams(location.search).get('brand'), sel = w.querySelector<HTMLSelectElement>('[data-f="brand"]');
     if (brand && sel) sel.value = brand;

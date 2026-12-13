@@ -1,13 +1,13 @@
 ---
-/** Large photo card: whole bike, price, battery, weight. In the catalogue (`full`) a bike without its own sheet unfolds
- *  every figure, its source and the photo credit; elsewhere the whole card is the link. */
+/** Large photo card: whole bike, price, battery, weight. The whole card opens the bike: its sheet if there is one, otherwise
+ *  a window with every figure (BikeGrid, catalogue); the <details> is only the way in without JavaScript. */
 import { nomVelo, photoVelo, altVelo, gbpRond, coutC2W, type Velo } from '../lib/velos';
 import { donnees } from '../lib/duel';
 import { aFiche, hrefVelo } from '../lib/lien-velo';
 import { route } from '../i18n/routes';
 import { displayDate } from '../lib/format';
-interface Props { v: Velo; full?: boolean; eager?: boolean }
-const { v, full = false, eager = false } = Astro.props;
+interface Props { v: Velo; full?: boolean; /** Show the "View bike" label. */ cta?: boolean; eager?: boolean }
+const { v, full = false, cta = full, eager = false } = Astro.props;
 const ouvre = full && !aFiche(v), Tag = ouvre ? 'div' : 'a';
 ---
 <Tag {...(ouvre ? { id: v.slug } : { href: hrefVelo(v) })} class="bike" data-name={nomVelo(v)} data-brand={v.brand} data-cat={v.category} data-price={v.priceGBP} data-battery={v.batteryWh ?? 0} data-weight={v.weightKg ?? 999} data-low={v.lowStep ? 1 : 0}>
@@ -16,14 +16,14 @@ const ouvre = full && !aFiche(v), Tag = ouvre ? 'div' : 'a';
   <h3 class="bike-name">{v.model}</h3>
   <p class="bike-price">{gbpRond(v.priceGBP)}{v.offerGBP && <span class="bike-offer">list price; offer {gbpRond(v.offerGBP)}</span>}</p>
   <p class="bike-facts"><span>{v.batteryWh ? `${v.batteryWh} Wh` : v.rangeMiles ? `${v.rangeMiles} miles` : 'battery n/a'}</span><span>{v.weightKg ? `${Math.round(v.weightKg)} kg` : 'weight n/a'}</span></p>
-  {full && !ouvre && <span class="bike-more">Full sheet</span>}
+  {cta && !ouvre && <span class="bike-more">View bike</span>}
   {ouvre && (
-    <details class="bike-data"><summary>All figures</summary>
+    <details class="bike-data"><summary aria-haspopup="dialog">View bike<span class="sr-only"> {nomVelo(v)}</span></summary>
       <dl>{donnees(v).map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
         <div><dt>Cycle to Work on £32,000, handed back</dt><dd>{gbpRond(coutC2W(v).rendu)}</dd></div>
       </dl>
-      <p><a href={`${route('cycle-to-work-calculator', 'en')}?prix=${v.priceGBP}`}>My Cycle to Work cost</a> · <a href={`${route('compare-electric-bikes', 'en')}?a=${v.slug}`}>Compare</a></p>
-      <p>Price: <a href={v.specUrl} target="_blank" rel="nofollow noopener">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}. Photo: <a href={v.photo.source} target="_blank" rel="nofollow noopener">{v.photo.author}</a>, <a href={v.photo.licenceUrl} target="_blank" rel="license nofollow noopener">{v.photo.licence}</a>, resized{v.photo.note ? `; ${v.photo.note}` : ''}.</p>
+      <p class="bike-actions"><a class="btn" href={`${route('compare-electric-bikes', 'en')}?a=${v.slug}`}>Compare with another bike</a><a class="btn" href={`${route('cycle-to-work-calculator', 'en')}?prix=${v.priceGBP}`}>My Cycle to Work cost</a></p>
+      <p class="bike-source">Price: <a href={v.specUrl} target="_blank" rel="nofollow noopener">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}. Photo: <a href={v.photo.source} target="_blank" rel="nofollow noopener">{v.photo.author}</a>, <a href={v.photo.licenceUrl} target="_blank" rel="license nofollow noopener">{v.photo.licence}</a>, resized{v.photo.note ? `; ${v.photo.note}` : ''}.</p>
     </details>
   )}
 </Tag>
