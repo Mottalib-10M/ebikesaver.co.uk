@@ -15,7 +15,7 @@ const PAS = 24;
 <div data-grid data-outil-liste>
   <form class="filters m-0" onsubmit="return false" aria-label="Sort and filter the bikes">
     {full && <label class="f-wide">Search<input data-f="q" type="search" autocomplete="off" placeholder="e.g. Brompton" /></label>}
-    <label class="f-wide">Sort by<select data-f="sort"><option value="price" selected={sort === 'price'}>Price, cheapest first</option><option value="battery" selected={sort === 'battery'}>Biggest battery</option><option value="weight" selected={sort === 'weight'}>Lightest first</option></select></label>
+    <label class="f-wide">Sort by<select data-f="sort"><option value="price" selected={sort === 'price'}>List price, cheapest first</option><option value="battery" selected={sort === 'battery'}>Biggest battery</option><option value="weight" selected={sort === 'weight'}>Lightest first</option></select></label>
     <button type="button" class="filters-open" aria-expanded="false" data-open>Filters<span data-count-on></span></button>
     <div class="filters-more">
       {marques.length > 3 && <label>Brand<select data-f="brand"><option value="">All brands</option>{marques.map((m) => <option value={m}>{m}</option>)}</select></label>}

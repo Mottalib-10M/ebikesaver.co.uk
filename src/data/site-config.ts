@@ -15,7 +15,7 @@ export { date as LAST_UPDATED } from './date-maj.json';
 /** Variante de squelette 1-3 (pied de page, place de la FAQ et des sources) : accueils ≤ 30 % de blocs communs (check-regles, 2026-12-03). */
 export const TRAME_VARIANTE = 2;
 export const AUTHOR_NAME = 'Radif Partners';
-export const AUTHOR_ROLE: Record<string, string> = {"en": "Independent publisher of e-bike cost checkers for the UK: Cycle to Work salary sacrifice, the EAPC rules and the cost of commuting by e-bike, each figure read on a government source with its date"};
+export const AUTHOR_ROLE: Record<string, string> = {"en": "Independent publisher of e-bike cost checkers for the UK: Cycle to Work salary sacrifice, the EAPC rules and the cost of commuting by e-bike, tax and legal figures read on government sources, bike prices on makers', dealers' or press pages, each with its date"};
 export const AUTHOR_DESC: Record<string, string> = {"en": "Radif Partners reads the Department for Transport Cycle to Work guidance, the HMRC tables for valuing a bike at the end of the hire, the 2026 to 2027 income tax, National Insurance and student loan rates, the EAPC regulations and the makers' own specification pages, records each figure with its source and the date we read it, and turns them into calculators. We sell no bikes, run no Cycle to Work scheme and pass on no contact details."};
 /** Sujets sur lesquels l'editeur est competent (schema.org knowsAbout). Ce sont les
  *  themes reellement traites par le site, pas une liste de mots-cles : un sujet

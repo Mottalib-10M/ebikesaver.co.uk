@@ -84,6 +84,7 @@ describe('EAPC', () => {
   });
   it('over 250 W or above 15.5 mph is a motor vehicle', () => {
     expect(verifEapc({ watts: 500, mph: 15.5, pedales: true, accel: 'aucun', age: 30 }).statut).toBe('moteur');
+    expect(verifEapc({ watts: 500, mph: 15.5, pedales: true, accel: 'complet', age: 30 }).raisons).toHaveLength(2);
     expect(verifEapc({ watts: 250, mph: 20, pedales: true, accel: 'aucun', age: 30 }).statut).toBe('moteur');
     expect(verifEapc({ watts: 250, mph: 15.5, pedales: true, accel: 'aucun', horsRoute: true, age: 30 }).statut).toBe('moteur');
   });

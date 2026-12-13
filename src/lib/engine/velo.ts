@@ -119,8 +119,8 @@ export function verifEapc(o: { watts: number; mph: number; pedales: boolean; acc
   if (o.watts > E.watts) raisons.push(`its motor is rated above ${E.watts} W`);
   if (o.mph > E.mph) raisons.push(`the motor still helps above ${E.mph} mph`);
   if (o.horsRoute) raisons.push('it has an "off-road" mode that lifts the speed limit');
-  let statut: Statut = raisons.length ? 'moteur' : 'eapc';
-  if (statut === 'eapc' && o.accel === 'complet' && !o.approuve) statut = 'approbation';
+  const statut: Statut = raisons.length ? 'moteur' : o.accel === 'complet' && !o.approuve ? 'approbation' : 'eapc';
+  if (o.accel === 'complet' && !o.approuve) raisons.push('its throttle drives it without pedalling, and it is not type approved');
   return { statut, raisons, ageOk: o.age >= E.age };
 }
 

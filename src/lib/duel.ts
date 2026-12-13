@@ -47,7 +47,7 @@ export function avances(a: Velo, b: Velo): Avance[] {
   });
 }
 /** Figures that decide nothing: level, or missing on one side. */
-export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.id === 'price' && offreInverse(a, b) ? 'list prices and offers say the opposite: see the table' : c.val(a) && c.val(b) ? 'almost the same' : 'missing for one or both'})`);
+export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.id === 'price' && offreInverse(a, b) ? 'list prices and offers say the opposite: see the table' : c.val(a) && c.val(b) ? 'almost the same' : `not published for ${[a, b].filter((v) => !c.val(v)).map((v) => v.model).join(' or ')}`})`);
 export const pourQui = (v: Velo, autre: Velo) => {
   const l = avances(v, autre).filter((x) => x.v.slug === v.slug && x.pour).map((x) => x.pour!);
   return l.length ? `if ${l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]}.` : 'no figure speaks clearly for it; the test ride, the fit and the shop decide.';

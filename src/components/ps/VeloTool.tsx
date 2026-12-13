@@ -127,7 +127,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
     </>);
     result = (<>
       <Head label={Number(rachat) ? 'What the bike really costs you if you keep it, fee included' : 'What the hire really costs you if you hand the bike back'} value={gbp(r.final)} sub={`${gbp(r.mensuel)} a month off gross pay = ${gbp(r.netMensuel)} less take-home pay, once tax and NI are saved. Saving: ${pc(marginal)}.`} />
-      {!Number(rachat) && <p data-rachat className="mt-2 text-sm font-medium text-navy-900">Keep it instead: about {gbp(r.final + prix * M.tauxRachat(prix, 12))} in all (buy at 12 months) or {gbp(r.final + prix * M.tauxRachat(prix, 48))} (hire to year 4).</p>}
+      {!Number(rachat) && <p data-rachat className="mt-2 text-sm font-medium text-navy-900">Keep it instead: about {gbp(r.final + prix * M.tauxRachat(prix, 12))} in all (buy at 12 months) or {gbp(r.final + prix * M.tauxRachat(prix, 48))} (hire to year 4). {duree} payments either way.</p>}
       {nation === 'ecosse' && (() => { const e = M.c2w({ prix, salaire, pret, pg: pg === 'oui', duree, rachatMois: Number(rachat) }).final; const d = Math.round(e - r.final); return <p data-nation className="mt-2 text-sm font-medium text-navy-900">In England, Wales or Northern Ireland the same bike would cost you {gbp(e)}: {d > 0 ? `Scotland saves you ${gbp(d)} more.` : d < 0 ? `Scotland costs you ${gbp(-d)} more.` : 'no difference at your salary.'}</p>; })()}
       <Rows rows={[
         ['Price of bike and kit', gbp(prix)],
@@ -141,7 +141,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
       {pret === 'aucun' && <p data-pret className="mt-3 text-sm text-navy-900">Student loan? Choose your plan above: it can add 9% to the saving.</p>}
       {!f.ok && <p data-alerte className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-navy-900">This would take your pay to {gbp2(f.horaire)} an hour, below the minimum wage of {gbp2(f.taux)}: the employer cannot accept it. Most you could sacrifice: {gbp(f.maxMensuel)} a month. A longer hire or a cheaper bike can fit.</p>}
       {prix > P.c2w.limiteFsma && <p className="mt-3 text-sm text-navy-700">Over {gbp(P.c2w.limiteFsma)}? Fine with any large scheme provider. Not sure your employer has the scheme? Ask HR.</p>}
-      <EtapeSuivante texte={Number(rachat) ? 'The fee is set at the end, in a separate agreement: nothing in the hire can promise it.' : 'Ask HR for a Cycle to Work voucher for this amount (some providers call it a certificate), then spend it at a bike shop that takes it.'} lien={liens.rachat && !Number(rachat) ? ['What it costs to keep the bike at the end', liens.rachat] : liens.trajet ? ['How fast it pays back against the car', liens.trajet] : undefined} />
+      <EtapeSuivante texte={Number(rachat) ? 'The fee is set at the end, in a separate agreement: nothing in the hire can promise it.' : `Ask HR for a Cycle to Work voucher for ${gbp(prix)}, the full price (some providers call it a certificate), then spend it at a bike shop that takes it.`} lien={liens.rachat && !Number(rachat) ? ['What it costs to keep the bike at the end', liens.rachat] : liens.trajet ? ['How fast it pays back against the car', liens.trajet] : undefined} />
       {details(<>{taxNote} Your employer also saves {gbp(r.employeur)} of its own National Insurance at {pc(P.ni.employeur)}. We assume your pay and the rates stay as they are during the hire.</>)}
     </>);
   } else if (mode === 'regles') {
@@ -220,7 +220,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
   } else if (mode === 'eapc' || mode === 'assurance') {
     const v = M.verifEapc({ watts, mph, pedales: pedales === 'oui', accel, approuve: approuve === 'oui', horsRoute: horsRoute === 'oui', age });
     const pointe = v.statut === 'moteur' && v.raisons.length === 1 && watts > P.eapc.watts && watts < 500;
-    const rep = pointe ? `Illegal if ${watts} W is the continuous rating; check the plate` : v.statut === 'eapc' ? (v.ageOk ? 'Legal as a normal bicycle' : 'Legal bike, but not for a rider under 14') : v.statut === 'approbation' ? 'Only if the bike is type approved' : 'A motor vehicle, not an e-bike';
+    const rep = pointe ? `Illegal if ${watts} W is the continuous rating; check the plate` : v.statut === 'eapc' ? (v.ageOk ? 'Legal as a normal bicycle' : 'Legal bike, but not for a rider under 14') : v.statut === 'approbation' ? 'Only if the bike is type approved' : 'Not legal to ride as an e-bike';
     const ton = v.statut === 'eapc' && v.ageOk ? 'favorable' : v.statut === 'approbation' || pointe ? 'attention' : 'defavorable';
     const ACCEL_OPT = [{ value: 'aucun', label: 'None, it helps only when I pedal' }, { value: 'marche', label: 'Walk or start assist, up to 3.7 mph' }, { value: 'complet', label: 'Throttle that drives it without pedalling' }];
     champs = mode === 'assurance' ? [{}, {}, { options: ACCEL_OPT }] : [{}, {}, { options: [1, 2] }, { options: ACCEL_OPT }, {}];
@@ -241,12 +241,12 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
         ...(pointe ? [['Peak or continuous?', `adverts often quote peak power. If the plate says ${P.eapc.watts} W continuous, it is a legal e-bike; if ${watts} W is the continuous rating, it is a motor vehicle and the lines below apply.`] as [string, string]] : []),
         ['Rules met', v.raisons.length ? `no: ${v.raisons.join('; ')}` : `yes: ${P.eapc.watts} W or less, help stops by ${P.eapc.mph} mph`],
         ['Insurance', assure],
-        ...(mode === 'eapc' ? [[`Rider aged ${age}`, v.ageOk ? `OK, riders must be ${P.eapc.age} or over` : `too young, riders must be ${P.eapc.age} or over`] as [string, string]] : []),
+        ...(mode === 'eapc' && v.statut !== 'moteur' ? [[`Rider aged ${age}`, v.ageOk ? `OK, riders must be ${P.eapc.age} or over` : `too young, riders must be ${P.eapc.age} or over`] as [string, string]] : []),
         ['Licence, registration, road tax', v.statut === 'eapc' ? 'none needed' : 'all needed, with a motorcycle helmet'],
         ['Helmet', v.statut === 'eapc' ? 'not required by law, recommended' : 'motorcycle helmet required'],
         ['Where you can ride', v.statut === 'eapc' ? 'roads, cycle lanes and tracks; never the pavement' : 'not on roads, cycle lanes or paths unless registered, taxed and insured like a moped'],
       ]} />
-      <EtapeSuivante texte={v.statut === 'approbation' ? 'Ask the seller for the type approval certificate; without it, an individual approval (MSVA) is the route, in the low powered moped category.' : v.statut === 'moteur' ? 'As described, this bike is not road-legal as an e-bike. Before you buy, look for a motor rated 250 W continuous with help that stops at 15.5 mph; otherwise it must be approved, registered, taxed and insured like a moped.' : `Anyone aged ${P.eapc.age} or over can ride it on roads and cycle lanes like an ordinary bicycle, in England, Scotland, Wales and Northern Ireland.`} lien={liens.c2w && v.statut === 'eapc' ? ['Buying it through your work? Cycle to Work', liens.c2w] : undefined} />
+      <EtapeSuivante texte={v.statut === 'approbation' ? 'Ask the seller for the type approval certificate; without it, an individual approval (MSVA) is the route, in the low powered moped category.' : v.statut === 'moteur' ? 'As described, this bike is not road-legal as an e-bike. Before you buy, look for a motor rated 250 W continuous with help that stops at 15.5 mph; otherwise it must be approved, registered, taxed and insured like a moped.' : `Anyone aged ${P.eapc.age} or over can ride it on roads and cycle lanes like an ordinary bicycle, in England, Scotland, Wales and Northern Ireland.`} lien={v.statut !== 'eapc' && liens.legaux ? ['See legal e-bikes at £2,000 or less', liens.legaux] : liens.c2w && v.statut === 'eapc' ? ['Buying it through your work? Cycle to Work', liens.c2w] : undefined} />
       {details(<>{src('eapcFiche')}; {src('eapcRegles')}; {src('nidirect')}.</>)}
     </>);
   } else if (mode === 'trajet') {

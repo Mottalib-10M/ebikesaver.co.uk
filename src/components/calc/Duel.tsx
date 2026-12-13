@@ -15,15 +15,15 @@ export function Ring({ a, b, hrefs }: P) {
 export function Leads({ a, b }: { a: Velo; b: Velo }) {
   const l = avances(a, b), reste = indecis(a, b);
   return <>
-    <div className="leads">{l.map((x) => <div key={x.id}><small>{x.titre}</small><strong>{nomVelo(x.v)}</strong><span>{x.detail}</span></div>)}</div>
-    {reste.length > 0 && <p className="mt-2 text-sm text-navy-700">No winner on {reste.join(', ')}.</p>}
+    <div className="leads wins">{l.map((x) => <div key={x.id} className={x.v.slug === b.slug ? 'win-b' : undefined}><small>{x.titre}</small><strong>{nomVelo(x.v)}</strong><span>{x.detail}</span></div>)}</div>
+    {reste.length > 0 && <p className="mt-2 text-center text-sm text-navy-700">No winner on {reste.join(', ')}.</p>}
   </>;
 }
 export function Table({ a, b }: { a: Velo; b: Velo }) {
   const x = donnees(a), y = donnees(b);
   return <div data-duel-table className="duel-table">
-    <div className="duel-head"><span>{nomVelo(a)}</span><span>{nomVelo(b)}</span></div>
-    {x.map(([k, u], i) => <div key={k}><p>{k}</p><div>{[u, y[i][1]].map((t, j) => <span key={j} className={t === VIDE ? 'italic text-navy-600' : ''}>{t}</span>)}</div></div>)}
+    <div className="duel-head"><p className="sr-only">Figure</p><span>{nomVelo(a)}</span><span>{nomVelo(b)}</span></div>
+    {x.map(([k, u], i) => <div key={k}><p>{k}</p>{[u, y[i][1]].map((t, j) => <span key={j} className={t === VIDE ? 'italic text-navy-600' : ''}>{t}</span>)}</div>)}
   </div>;
 }
 export function Who({ a, b, hrefs }: P) {

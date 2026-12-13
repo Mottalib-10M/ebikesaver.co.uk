@@ -598,7 +598,7 @@
   "maxKg": null,
   "lowStep": false,
   "eapc": "stated",
-  "drive": "belt",
+  "drive": "belt, two automatic speeds",
   "specRead": "2026-12-13",
   "photo": {
    "width": 1000,

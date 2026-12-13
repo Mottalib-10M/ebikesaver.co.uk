@@ -6,7 +6,7 @@ import { Ring, Leads, Table, Who, Sources } from './Duel';
 
 const OPTS = [...VELOS_BRUTS].sort((x, y) => nomVelo(x).localeCompare(nomVelo(y), 'en'));
 const get = (s: string | null) => VELOS_BRUTS.find((v) => v.slug === s);
-interface Props { start: [string, string]; hrefs: Record<string, string>; written: Record<string, string>; costs: Record<string, string>; calculator: string }
+interface Props { start: [string, string]; hrefs: Record<string, string>; written: Record<string, string>; costs: Record<string, [string, string]>; calculator: string }
 export default function OwnDuel({ start, hrefs, written, costs, calculator }: Props) {
   const [ids, setIds] = useState(start);
   useEffect(() => {
@@ -31,8 +31,8 @@ export default function OwnDuel({ start, hrefs, written, costs, calculator }: Pr
       <h2 className="mb-2 mt-8 text-xl font-bold text-navy-900">Which one for whom?</h2>
       <Who a={a} b={b} hrefs={hrefs} />
       <h2 className="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
-      <p className="mb-2 text-sm text-navy-700">Example, not your result: £32,000 a year in England, no student loan, bike handed back at the end.</p>
-      <div className="leads">{[a, b].map((v) => <div key={v.slug}><small>{nomVelo(v)}</small><strong>{costs[v.slug]}</strong><span><a href={`${calculator}?prix=${v.priceGBP}`} className="underline">With my salary</a></span></div>)}</div>
+      <p className="mb-2 text-sm text-navy-700">Example, not your result: £32,000 a year in England, no student loan. Kept: hire extended to year 4, then 7% of the price.</p>
+      <div className="leads wins">{[a, b].map((v) => <div key={v.slug} className={v === b ? 'win-b' : undefined}><small>{nomVelo(v)}</small><strong>{costs[v.slug][0]} handed back</strong><span>{costs[v.slug][1]} if you keep it, fee included. <a href={`${calculator}?prix=${v.priceGBP}`} className="underline">With my salary</a></span></div>)}</div>
       <Sources a={a} b={b} />
     </div>
   );

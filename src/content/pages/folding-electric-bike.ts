@@ -15,7 +15,7 @@ export default defineGuide({
     title: 'Folding Electric Bike UK 2026: Weight, Fold, Price After Tax',
     description: 'Folding electric bikes in the UK: weight with battery, folded size, wheel size and range, the models we read, and what your budget buys on Cycle to Work.',
     h1: 'Folding electric bikes: what to weigh, and what you can afford',
-    intro: () => `Folding electric bikes sold in the UK, lightest first, with the price, the battery and the weight you will lift. What each costs after the Cycle to Work saving is further down.`,
+    intro: () => `Three folding electric bikes sold in the UK, lightest first, with the weight you will lift, battery included. It is a selection, not the whole market.`,
     resume: (h) => {
       const m = h.M.prixMax(2500, { salaire: EX(h).salaire });
       return `A folding e-bike is the answer to a commute in two parts, a ride and a train, or to a home without room for a full-size bike. What separates them is not so much the motor as three numbers: the weight with the battery, because you will lift it; the folded size, because it has to fit a luggage rack or a hallway; and the wheel size, which decides how stable it feels on potholed roads. Small wheels fold smaller; 20-inch wheels ride better and fold bigger. Batteries on folders are smaller than on commuters, often 300 to 350 Wh, so the range claims are shorter. Because folders sell at a premium, the Cycle to Work scheme makes a real difference: someone ready to pay ${h.gbp(2500)} after tax on ${h.gbp(EX(h).salaire)} can choose a bike priced up to ${h.gbp(m)} in the shop. The legal rules are the same as for any e-bike: ${h.P.eapc.watts} W and ${h.P.eapc.mph} mph.`;

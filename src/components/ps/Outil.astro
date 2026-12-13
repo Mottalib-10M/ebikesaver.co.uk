@@ -6,6 +6,6 @@ import type { Outil } from '../../lib/guide-types';
 interface Props { id: string; opts: Outil; methodHref?: string }
 const { id, opts, methodHref } = Astro.props;
 const lien = (rid: string) => (ROUTES.some((r) => r.id === rid) ? route(rid, 'en') : undefined);
-const liens = Object.fromEntries(Object.entries({ c2w: lien('cycle-to-work-calculator'), rachat: lien('cycle-to-work-ownership-fee'), trajet: lien('e-bike-vs-car'), assurance: lien('electric-bike-insurance'), charge: lien('e-bike-charging-cost') }).filter(([, v]) => v)) as Record<string, string>;
+const liens = Object.fromEntries(Object.entries({ c2w: lien('cycle-to-work-calculator'), rachat: lien('cycle-to-work-ownership-fee'), legaux: lien('cheap-electric-bike'), trajet: lien('e-bike-vs-car'), assurance: lien('electric-bike-insurance'), charge: lien('e-bike-charging-cost') }).filter(([, v]) => v)) as Record<string, string>;
 ---
 <VeloTool client:load id={id} {...opts} methodHref={methodHref} liens={liens} />
