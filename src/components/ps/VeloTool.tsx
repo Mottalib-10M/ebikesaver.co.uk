@@ -286,7 +286,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
   } else if (mode === 'credit') {
     const emprunt = Math.max(0, prix - acompte), n = Number(moisCredit);
     const m = M.mensualite(emprunt, n, apr), interets = m * n - emprunt, total = Math.min(acompte, prix) + m * n;
-    const net = M.c2w({ prix, salaire, nation }).net;
+    const c = M.c2w({ prix, salaire, nation }), net = c.net, garde = net + prix * M.tauxRachat(prix, 48);
     const MOIS_OPT = [6, 12, 18, 24, 36, 48].map((x) => ({ value: String(x), label: `${x} months` }));
     champs = [{}, {}, {}, { options: MOIS_OPT }, {}];
     suppose = `Example for a ${gbp(prix)} bike, ${gbp(acompte)} deposit, ${n} months at ${apr}% APR`;
@@ -303,9 +303,11 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
         ['Amount borrowed', gbp(emprunt)],
         ['Interest', gbp(interets)],
         ['Total paid, deposit included', gbp(total), true],
-        ['Same bike through Cycle to Work, handed back', gbp(net)],
-        ['Same bike through Cycle to Work, kept (hire to year 4, then the fee)', gbp(net + prix * M.tauxRachat(prix, 48))],
+        ['Cycle to Work, employees only: bike given back', `${gbp(net)}, ${gbp(c.netMensuel)} a month for 12 months`],
+        ['Cycle to Work, bike kept: hire to year 4, then the fee', gbp(garde)],
       ]} />
+      {total > garde && <p data-verdict className="mt-3 text-sm font-medium text-navy-900">If your employer has Cycle to Work, it costs you {gbp(total - garde)} less in all, bike kept, even if its monthly payment is higher.</p>}
+      {apr > 0 && emprunt > 0 && acompte >= prix * 0.2 && <p data-zero className="mt-3 text-sm font-medium text-navy-900">Your deposit is at least 20%: some shops then offer 0% over 6 to 24 months. Over 24 months that would be {gbp2(emprunt / 24)} a month, without interest. Ask before you sign.</p>}
       <EtapeSuivante texte="Compare the total, not the monthly amount. A shop's 0% offer often asks for a deposit and a minimum price: read its representative example." lien={liens.c2w ? ['Cycle to Work with your salary', liens.c2w] : undefined} />
       {details(<>Payment worked out from the APR as a yearly effective rate, with equal payments and no other fee. Checked against the examples printed by {src('tredz', 'Tredz')} and {src('v12', 'E-Bikeshop')}. {taxNote}</>)}
     </>);
@@ -322,9 +324,9 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
       {employe && <>{champPrix}{champSalaire}</>}
     </>);
     result = (<>
-      <Head label={employe ? 'Main help: Cycle to Work, through your employer' : 'Money off a purchase, as of 13 December 2026'} reponse={employe ? `About ${gbp(r.economie)} off a ${gbp(prix)} bike` : argent.length ? `Yes: ${argent[0].montant}` : 'No open grant found'} ton={employe || argent.length ? 'favorable' : 'attention'} value={employe ? `${pc(r.pct)} of the price, before any fee to keep the bike` : argent.length ? `${argent[0].nom}, to be confirmed with ${argent[0].source}` : l.some((a) => a.etat === 'open') ? 'but a bike to borrow, try or pay monthly, below' : 'nothing for individuals on the official pages we read'} />
-      {l.length > 0 && <ul data-aides className="mt-4 list-none space-y-3 p-0 text-sm text-navy-900">{l.map((a) => <li key={a.id}><strong>{a.etat === 'open' ? 'Open' : 'Closed'}</strong>: <a href={a.url} className="underline" target="_blank" rel="nofollow noopener noreferrer">{a.nom}</a>, {a.montant}.</li>)}</ul>}
-      <EtapeSuivante texte={employe ? 'Your employer has to run the scheme: ask HR first.' : situation === 'indep' ? 'If you use the bike for your business, its cost can be an allowable expense. Riding from home to work does not count.' : situation === 'pro' ? 'Apply before you buy: grants do not pay for a bike already bought.' : 'Ask your council whether it lends e-bikes: these schemes open and close with each yearly budget.'} lien={employe ? (liens.c2w ? ['Your full cost, fee included', liens.c2w] : undefined) : liens.credit ? ['What paying monthly costs', liens.credit] : undefined} />
+      <Head label={employe ? 'Main help: Cycle to Work, through your employer' : 'Money off a purchase, as of 13 December 2026'} reponse={employe ? `About ${gbp(r.economie)} off a ${gbp(prix)} bike` : argent.length ? `Maybe: ${argent[0].montant}` : 'No open grant found'} ton={employe ? 'favorable' : argent.length ? 'attention' : undefined} value={employe ? `${pc(r.pct)} of the price, before any fee to keep the bike` : argent.length ? `${argent[0].nom}, to be confirmed with ${argent[0].source}` : l.some((a) => a.etat === 'open' && !a.relais) ? 'but a bike to borrow, try or hire, below' : l.some((a) => a.relais) ? 'only a fund that a charity must apply to for you, below' : 'nothing for individuals on the official pages we read'} />
+      {l.length > 0 && <ul data-aides className="mt-4 list-none space-y-3 p-0 text-sm text-navy-900">{l.map((a) => <li key={a.id}><strong>{a.etat === 'open' ? 'Open' : 'Closed'}</strong>: <a href={a.url} className="underline" target="_blank" rel="nofollow noopener noreferrer">{a.nom}</a>, {a.montant}.<span className="mt-0.5 block text-navy-700">{a.detail}</span></li>)}</ul>}
+      <EtapeSuivante texte={employe ? 'Your employer has to run the scheme: ask HR first.' : situation === 'indep' ? 'If you use the bike for your business, its cost can be an allowable expense. Riding from home to work does not count.' : situation === 'pro' ? 'Apply before you buy: grants do not pay for a bike already bought.' : 'Ask your council whether it lends e-bikes: these schemes open and close with each yearly budget.'} lien={employe ? (liens.c2w ? ['Your full cost, fee included', liens.c2w] : undefined) : situation === 'sans' && liens.legaux ? ['Paying yourself? Legal e-bikes at £2,000 or less', liens.legaux] : liens.credit ? ['What paying monthly costs', liens.credit] : undefined} />
       {details(<>Each scheme links to the official page we read on 13 December 2026. Funds run out: confirm with the council or the fund before you count on it.</>)}
     </>);
   } else if (mode === 'charge') {

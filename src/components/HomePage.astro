@@ -36,7 +36,7 @@ const besoins: Array<[string, string, string, string]> = [
   ['step-through-electric-bike', 'kalkhoff-image-3-advance', 'Get on easily', 'Low, step-through frames'],
 ];
 const exemples: Array<[number, 'ruk' | 'ecosse', string]> = [[32000, 'ruk', 'England'], [48000, 'ecosse', 'Scotland'], [60000, 'ruk', 'England']];
-const puces: Array<[string, string]> = [[route('cheap-electric-bike', lang), 'Under £2,000'], [route('best-electric-bike-under-3000', lang), 'Under £3,000'], [route('electric-hybrid-bike', lang), 'Commuter'], [route('folding-electric-bike', lang), 'Folding'], [route('cargo-bike', lang), 'Cargo'], [route('electric-mountain-bike', lang), 'Mountain'], [route('electric-tricycle', lang), 'Three wheels']];
+const puces: Array<[string, string]> = [[route('cheap-electric-bike', lang), 'Under £2,000'], [route('best-electric-bike-under-3000', lang), 'Under £3,000'], [route('electric-hybrid-bike', lang), 'Commuter'], [route('folding-electric-bike', lang), 'Folding'], [route('cargo-bike', lang), 'Cargo'], [route('electric-mountain-bike', lang), 'Mountain'], [route('lightweight-electric-bike', lang), 'Lightweight'], [route('step-through-electric-bike', lang), 'Low frame'], [route('electric-tricycle', lang), 'Three wheels']];
 const duels = PAGES.filter((p) => p.duel);
 const pageMarque = (m: string) => PAGES.find((p) => p.grille?.brand === m);
 const marques = [...new Set(VELOS_BRUTS.map((v) => v.brand))].sort((a, b) => a.localeCompare(b, 'en'));

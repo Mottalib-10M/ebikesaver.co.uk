@@ -33,7 +33,7 @@ export default function OwnDuel({ start, hrefs, written, costs, calculator }: Pr
       <Who a={a} b={b} hrefs={hrefs} />
       <h2 className="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
       <p className="mb-2 text-sm text-navy-700">Example, not your result: £32,000 a year in England, no student loan. Kept: hire extended to year 4, then 7% of the price.</p>
-      <div className="leads wins">{[a, b].map((v) => <div key={v.slug} className={v === b ? 'win-b' : undefined}><small>{nomVelo(v)}</small><strong>{costs[v.slug][0]} handed back</strong><span>{costs[v.slug][1]} if you keep it, fee included. <a href={`${calculator}?prix=${v.priceGBP}`} className="underline">With my salary</a></span></div>)}</div>
+      <div className="leads wins">{[a, b].map((v) => <div key={v.slug} className={v === b ? 'win-b' : undefined}><small>{nomVelo(v)}</small><strong>{costs[v.slug][1]} to keep it</strong><span>Fee included. {costs[v.slug][0]} if you give the bike back. <a href={`${calculator}?prix=${v.priceGBP}`} className="underline">With my salary</a></span></div>)}</div>
       <Sources a={a} b={b} />
     </div>
   );

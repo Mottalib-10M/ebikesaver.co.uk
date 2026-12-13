@@ -20,7 +20,7 @@ const ouvre = full && !aFiche(v), Tag = ouvre ? 'div' : 'a';
   {ouvre && (
     <details class="bike-data"><summary aria-haspopup="dialog">View bike<span class="sr-only"> {nomVelo(v)}</span></summary>
       <dl>{donnees(v).map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
-        <div><dt>Cycle to Work on £32,000, handed back</dt><dd>{gbpRond(coutC2W(v).rendu)}</dd></div>
+        <div><dt>Cycle to Work on £32,000, bike given back</dt><dd>{gbpRond(coutC2W(v).rendu)}</dd></div>
       </dl>
       <p class="bike-actions"><a class="btn" href={`${route('compare-electric-bikes', 'en')}?a=${v.slug}`}>Compare with another bike</a><a class="btn" href={`${route('cycle-to-work-calculator', 'en')}?prix=${v.priceGBP}`}>My Cycle to Work cost</a></p>
       <p class="bike-source">Price: <a href={v.specUrl} target="_blank" rel="nofollow noopener">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}. Photo: <a href={v.photo.source} target="_blank" rel="nofollow noopener">{v.photo.author}</a>, <a href={v.photo.licenceUrl} target="_blank" rel="license nofollow noopener">{v.photo.licence}</a>, resized{v.photo.note ? `; ${v.photo.note}` : ''}.</p>

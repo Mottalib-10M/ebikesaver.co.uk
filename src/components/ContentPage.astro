@@ -65,12 +65,12 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
     {/* Catalogue: the text stays before the bikes on a wide screen, and goes under them on a phone. */}
     {page.vue === 'catalogue' && <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mb-4 max-sm:order-1 max-sm:mt-6" />}
     {v && <BikeSheet v={v} />}
-    {bikes && <BikeGrid bikes={bikes} full={page.vue === 'catalogue'} sort={page.grille?.sort} />}
-    {page.visible && <div class="mt-6" set:html={page.visible(H)} />}
+    {page.visible && <div class="mb-6" set:html={page.visible(H)} />}
+    {bikes && <BikeGrid bikes={bikes} full={page.vue === 'catalogue'} sort={page.grille?.sort} suite={page.gamme ? 'with a photo, the whole range below' : undefined} />}
     {page.gamme && (<section class="mt-8">
-      <h2 class="mb-2 text-xl font-bold text-navy-900">{x.title.split(' UK')[0]} range: starting prices, and the cost after tax</h2>
-      <div data-resultat set:html={H.table(['Range', 'Made for', 'From', `Cycle to Work on ${H.gbp(H.P.exemple.valeurs.salaire)}`], page.gamme.lignes.map(([n, p, u]) => [n, u, H.gbp(p), H.gbp(H.M.c2w({ prix: p, salaire: H.P.exemple.valeurs.salaire, duree: 18 }).net)]), '', ['l', 'l', 'r', 'r'])} />
-      <p class="text-sm text-navy-700">Starting prices on <a href={page.gamme.url} class="underline" target="_blank" rel="nofollow noopener noreferrer">{page.gamme.source}</a>, read on 13 December 2026. Last column: 18-month hire in England, no student loan, bike handed back. Photos: only for the bikes shown above.</p>
+      <h2 class="mb-2 text-xl font-bold text-navy-900">{page.grille!.brand} electric bike range: starting prices, and the cost after tax</h2>
+      <div data-resultat set:html={H.table(['Range', 'What it is', 'From', `Cycle to Work on ${H.gbp(H.P.exemple.valeurs.salaire)}`], page.gamme.lignes.map(([n, p, u]) => [n, u, H.gbp(p), H.gbp(H.M.c2w({ prix: p, salaire: H.P.exemple.valeurs.salaire, duree: 18 }).net)]), '', ['l', 'l', 'r', 'r'])} />
+      <p class="text-sm text-navy-700">Photos above: only the bikes with one under a free licence. Starting prices on <a href={page.gamme.url} class="underline" target="_blank" rel="nofollow noopener noreferrer">{page.gamme.source}</a>, read on 13 December 2026. The Cycle to Work figure is for employees: 18-month hire in England, no student loan, bike given back.</p>
     </section>)}
     {page.vue === 'comparer' && <div data-outil-duel><OwnDuel client:load start={['brompton-electric-g-line', 'uto-pro20']} hrefs={hrefs} written={ecrits} costs={Object.fromEntries(VELOS_BRUTS.map((b) => [b.slug, [gbpRond(coutC2W(b).rendu), gbpRond(coutC2W(b).garde)] as [string, string]]))} calculator={calc} /></div>}
     {duel && (<>
@@ -88,8 +88,9 @@ const bikesDuType = (b: typeof VELOS_BRUTS[number]) => `${CATEGORIE_NOM[b.catego
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Which one for whom?</h2>
       <ul class="m-0 list-none space-y-2 p-0 text-navy-900">{duel.map((b, i) => <li><a href={hrefs[b.slug]} class="font-semibold text-accent-700 underline">{nomVelo(b)}</a>: {page.pour![i]}</li>)}</ul>
       <h2 class="mb-2 mt-8 text-xl font-bold text-navy-900">Through Cycle to Work</h2>
-      <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan{duel.some((b) => b.priceSeen) && `, at the prices shown above, one of them seen in ${duel.find((b) => b.priceSeen)!.priceSeen}`}. Kept: hire extended to year 4, then {H.pc(H.P.c2w.rachat.plus500[4])} of the price.</p>
-      <div class="leads wins">{duel.map((b, i) => <div class:list={[{ 'win-b': i === 1 }]}><small>{nomVelo(b)}</small><strong>{gbpRond(coutC2W(b).rendu)} handed back</strong><span>{gbpRond(coutC2W(b).garde)} if you keep it, fee included. <a href={`${calc}?prix=${b.priceGBP}`} data-lien-outil class="underline">With my salary</a></span></div>)}</div>
+      <p class="mb-2 text-sm text-navy-700">Example: {gbpRond(H.P.exemple.valeurs.salaire)} a year in England, no student loan{duel.some((b) => b.priceSeen) && `, at the prices shown above, one of them seen in ${duel.find((b) => b.priceSeen)!.priceSeen}`}. The bike is hired through your employer. To keep it, the cheapest way is to extend the hire to year 4, then pay {H.pc(H.P.c2w.rachat.plus500[4])} of the price; bought after 12 months, the fee is {H.pc(H.P.c2w.rachat.plus500[0])}.</p>
+      <p class="mb-2 text-sm text-navy-700">Self-employed, retired or studying? The scheme is not for you: see <a href={route('e-bike-grants', lang)} class="underline">grants by place</a> and <a href={`${route('electric-bike-finance', lang)}?prix=${duel[1].priceGBP}`} data-lien-outil class="underline">what paying monthly costs</a>.</p>
+      <div class="leads wins">{duel.map((b, i) => <div class:list={[{ 'win-b': i === 1 }]}><small>{nomVelo(b)}</small><strong>{gbpRond(coutC2W(b).garde)} to keep it</strong><span>Fee included. {gbpRond(coutC2W(b).rendu)} if you give the bike back. <a href={`${calc}?prix=${b.priceGBP}`} data-lien-outil class="underline">With my salary</a></span></div>)}</div>
       <p class="mt-4"><a href={`${comparer}?a=${duel[0].slug}&b=${duel[1].slug}`} class="font-semibold text-accent-700 underline">Change one of the two bikes</a></p>
     </>)}
     {page.cas && (<>

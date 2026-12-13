@@ -3,7 +3,7 @@ import raw from '../data/aides-2026-12.json';
 
 export type Situation = 'salarie' | 'indep' | 'sans' | 'pro';
 export type Zone = 'autre' | 'gm' | 'leicester' | 'richmond' | 'islington' | 'londres5' | 'bristol' | 'stratford' | 'ecosse' | 'galles' | 'ni';
-export interface Aide { id: string; nom: string; ou: string; zones: Zone[]; pour: Situation[]; etat: 'open' | 'closed'; montant: string; /** Money off a purchase, not a loan of a bike. */ achat?: boolean; detail: string; url: string; source: string }
+export interface Aide { id: string; nom: string; ou: string; zones: Zone[]; pour: Situation[]; etat: 'open' | 'closed'; montant: string; /** Money off a purchase, not a loan of a bike. */ achat?: boolean; /** Individuals cannot apply: an organisation does it for them. */ relais?: boolean; detail: string; url: string; source: string }
 export const AIDES = raw as Aide[];
 export const AIDES_LU = '2026-12-13';
 export const ZONE_NOM: Record<Zone, string> = { autre: 'Elsewhere in England', gm: 'Greater Manchester', leicester: 'Leicester', richmond: 'Richmond upon Thames', islington: 'Islington', londres5: 'City, Westminster, Hackney, Newham, Tower Hamlets', bristol: 'Bristol', stratford: 'Stratford-on-Avon district', ecosse: 'Scotland', galles: 'Wales', ni: 'Northern Ireland' };
