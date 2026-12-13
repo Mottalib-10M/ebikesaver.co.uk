@@ -233,6 +233,7 @@ main [data-modeles] li > a, main [data-modeles] li > a * { text-decoration:none 
   .bike-brand { display: block; padding: 10px 10px 0; font-size: 13px; color: #475569; }
   .bike-name { display: block; margin: 0; padding: 0 10px; font-family: var(--font-serif); font-size: 19px; line-height: 1.2; font-weight: 650; color: #0F172A; }
   .bike-price { margin: 6px 0 0; padding: 0 10px; font-size: 22px; line-height: 1.2; font-weight: 700; color: #A3172E; font-variant-numeric: tabular-nums; }
+  .bike-offer { display: block; font-size: 13px; line-height: 1.35; font-weight: 600; color: #334155; }
   .bike-facts { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 0; padding: 0 10px 6px; font-size: 14px; color: #334155; } .bike-facts span { white-space: nowrap; }
   .bike-more { display: block; padding: 0 10px 6px; font-size: 14px; font-weight: 700; color: #012169; text-decoration: underline; }
   .bike-data { padding: 0 10px 8px; font-size: 14px; } .bike-data summary { cursor: pointer; font-weight: 700; color: #012169; padding: 4px 0; }

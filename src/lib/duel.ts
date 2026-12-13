@@ -1,5 +1,6 @@
 /** Two bikes side by side: same function for the written duels (build) and "your own duel" (browser). A criterion is
- *  decided only when both figures are published; under 5% apart nobody leads, except on price. */
+ *  decided only when both figures are published and clearly apart (`ecart`); the advice also asks that the winner be good
+ *  enough for it (`niveau`): 25 kg against 28 does not make a bike one carries. */
 import { VELOS_BRUTS, CATEGORIE_NOM, EAPC_TEXTE, type Velo } from './velos';
 
 const n = (x: number, d = 0) => x.toLocaleString('en-GB', { maximumFractionDigits: d });
@@ -23,33 +24,33 @@ export function donnees(v: Velo): Array<[string, string]> {
   ];
 }
 
-interface Critere { id: string; nom: string; titre: string; unite: string; bas: boolean; d?: number; val: (v: Velo) => number | null; pour: string }
+interface Critere { id: string; nom: string; titre: string; unite: string; bas: boolean; d?: number; /** Smallest gap that counts, as a share of the larger figure. */ ecart: number; /** Level the winner needs for the advice to hold. */ niveau: number; val: (v: Velo) => number | null; pour: string }
 const CRITERES: Critere[] = [
-  { id: 'price', nom: 'Price', titre: 'Cheaper', unite: '£', bas: true, val: (v) => v.priceGBP, pour: 'price comes first' },
-  { id: 'battery', nom: 'Battery', titre: 'Bigger battery', unite: 'Wh', bas: false, val: (v) => v.batteryWh, pour: 'you want fewer charges' },
-  { id: 'weight', nom: 'Weight', titre: 'Lighter', unite: 'kg', bas: true, d: 1, val: (v) => v.weightKg, pour: 'you lift or carry the bike' },
-  { id: 'torque', nom: 'Torque', titre: 'Stronger on hills', unite: 'Nm', bas: false, val: (v) => v.torqueNm, pour: 'your route is hilly or loaded' },
-  { id: 'load', nom: 'Load', titre: 'Carries more', unite: 'kg', bas: false, val: charge, pour: 'you carry heavy loads' },
+  { id: 'price', nom: 'Price', titre: 'Cheaper', unite: '£', bas: true, ecart: 0.03, niveau: Infinity, val: (v) => v.priceGBP, pour: 'price comes first' },
+  { id: 'battery', nom: 'Battery', titre: 'Bigger battery', unite: 'Wh', bas: false, ecart: 0.15, niveau: 500, val: (v) => v.batteryWh, pour: 'you want fewer charges' },
+  { id: 'weight', nom: 'Weight', titre: 'Lighter', unite: 'kg', bas: true, d: 1, ecart: 0.1, niveau: 22, val: (v) => v.weightKg, pour: 'you lift or carry the bike' },
+  { id: 'torque', nom: 'Torque', titre: 'Stronger on hills', unite: 'Nm', bas: false, ecart: 0.15, niveau: 65, val: (v) => v.torqueNm, pour: 'your route is hilly or loaded' },
+  { id: 'load', nom: 'Load', titre: 'Carries more', unite: 'kg', bas: false, ecart: 0.1, niveau: 120, val: charge, pour: 'you carry heavy loads' },
 ];
 const ecrit = (c: Critere, x: number) => (c.id === 'price' ? `£${n(x)}` : `${n(x, c.d ?? 0)} ${c.unite}`);
 
 /** An offer read the same day can turn the order of the list prices round: then price decides nothing. */
 const offreInverse = (a: Velo, b: Velo) => (a.priceGBP < b.priceGBP) !== ((a.offerGBP ?? a.priceGBP) < (b.offerGBP ?? b.priceGBP));
 
-export interface Avance { id: string; titre: string; v: Velo; detail: string; pour: string }
+export interface Avance { id: string; titre: string; v: Velo; detail: string; /** Advice, or null when the figure leads without justifying one. */ pour: string | null }
 export function avances(a: Velo, b: Velo): Avance[] {
   return CRITERES.flatMap((c) => {
     const x = c.val(a), y = c.val(b);
-    if (!x || !y || x === y || (c.id === 'price' && offreInverse(a, b)) || (c.id !== 'price' && Math.max(x, y) / Math.min(x, y) < 1.05)) return [];
+    if (!x || !y || x === y || (c.id === 'price' && offreInverse(a, b)) || Math.abs(x - y) / Math.max(x, y) < c.ecart) return [];
     const premier = (x < y) === c.bas, [g, p] = premier ? [x, y] : [y, x];
-    return [{ id: c.id, titre: c.titre, v: premier ? a : b, detail: c.id === 'price' ? `${ecrit(c, p - g)} less` : `${ecrit(c, g)} against ${ecrit(c, p)}`, pour: c.pour }];
+    return [{ id: c.id, titre: c.titre, v: premier ? a : b, detail: c.id === 'price' ? `${ecrit(c, p - g)} less at list price` : `${ecrit(c, g)} against ${ecrit(c, p)}`, pour: (c.bas ? g <= c.niveau : g >= c.niveau) ? c.pour : null }];
   });
 }
 /** Figures that decide nothing: level, or missing on one side. */
-export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.id === 'price' && offreInverse(a, b) ? 'list prices and offers say the opposite: see the table' : c.val(a) && c.val(b) ? 'about level' : 'missing for one or both'})`);
+export const indecis = (a: Velo, b: Velo) => CRITERES.filter((c) => !avances(a, b).some((x) => x.id === c.id)).map((c) => `${c.nom.toLowerCase()} (${c.id === 'price' && offreInverse(a, b) ? 'list prices and offers say the opposite: see the table' : c.val(a) && c.val(b) ? 'almost the same' : 'missing for one or both'})`);
 export const pourQui = (v: Velo, autre: Velo) => {
-  const l = avances(v, autre).filter((x) => x.v.slug === v.slug).map((x) => x.pour);
-  return l.length ? `if ${l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]}.` : 'leads on none of these figures; a test ride and the fit decide.';
+  const l = avances(v, autre).filter((x) => x.v.slug === v.slug && x.pour).map((x) => x.pour!);
+  return l.length ? `if ${l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]}.` : 'no figure speaks clearly for it; the test ride, the fit and the shop decide.';
 };
 /** Strong and weak points: top or bottom third among the bikes of the same type that publish the figure (four at least). */
 export function rangs(v: Velo): Array<{ bon: boolean; texte: string }> {

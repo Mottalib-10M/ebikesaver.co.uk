@@ -17,7 +17,7 @@ const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh}
     <figcaption>Photo: <a href={v.photo.source} rel="nofollow noopener" target="_blank">{v.photo.author}</a>, <a href={v.photo.licenceUrl} rel="license nofollow noopener" target="_blank">{v.photo.licence}</a>, cropped and resized{v.photo.note ? `; ${v.photo.note}` : ''}.</figcaption>
   </figure>
   <div>
-    <p class="m-0"><span class="sheet-price">{gbpRond(v.priceGBP)}</span>{v.offerGBP && <span class="ml-2 text-sm">on offer at {gbpRond(v.offerGBP)} when read</span>}</p>
+    <p class="m-0"><span class="sheet-price">{gbpRond(v.priceGBP)}</span>{v.offerGBP && <span class="ml-2 text-sm">list price; on offer at {gbpRond(v.offerGBP)} when read</span>}</p>
     <p class="m-0 text-sm text-navy-700">{v.version}. Price: <a href={v.specUrl} rel="nofollow noopener" target="_blank" class="underline">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}.</p>
     <dl class="sheet-keys">{cles.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
     <div class="sheet-c2w" data-resultat>

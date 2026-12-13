@@ -5,12 +5,20 @@ import { avances, indecis, pourQui, proches, charge } from './duel';
 import { plancher } from './engine/velo';
 const a = velo('brompton-electric-g-line'), b = velo('uto-pro20');
 describe('duel', () => {
-  it('decides a criterion only with two figures at least 5% apart', () => {
+  it('decides a criterion only with two figures clearly apart', () => {
     expect(avances(a, b).find((x) => x.id === 'price')!.v.slug).toBe('uto-pro20');
     expect(avances(a, b).some((x) => x.id === 'torque')).toBe(false); // Brompton prints no torque
-    expect(indecis(a, b).join()).toContain('battery (about level)');
+    expect(indecis(a, b).join()).toContain('battery (almost the same)');
     expect(avances(a, b)).toHaveLength(avances(b, a).length);
     expect(pourQui(b, a)).toContain('price comes first');
+  });
+  it('never advises carrying a heavy bike, nor long rides on a small gap', () => {
+    for (const x of VELOS_BRUTS) for (const y of VELOS_BRUTS) if (x !== y) {
+      const t = pourQui(x, y);
+      if (t.includes('carry the bike')) expect(x.weightKg!, `${x.slug} / ${y.slug}`).toBeLessThanOrEqual(22);
+      if (t.includes('fewer charges')) { expect(x.batteryWh!).toBeGreaterThanOrEqual(500); expect((x.batteryWh! - y.batteryWh!) / x.batteryWh!, `${x.slug} / ${y.slug}`).toBeGreaterThanOrEqual(0.15); }
+    }
+    expect(pourQui(velo('uto-pro20'), velo('tenways-cgo009'))).not.toContain('charges');
   });
   it('an offer that turns the prices round leaves price undecided', () => {
     const t = velo('tern-gsd-s10'), x = velo('benno-boost-evo-6');

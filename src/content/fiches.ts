@@ -90,7 +90,7 @@ ${salaires(h, v, [32000, 45000, 60000, 110000])}
 <h2>A test ride that tells you something</h2>
 <p>Put the children in. Start on a slope, stop at a kerb, turn in a side street. An empty box bike rides well on any forecourt; it is the loaded one you are buying.</p>
 <h2>Where it stands among box bikes</h2>
-<p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Urban Arrow Family')} is dearer and has a stronger motor. The three-wheelers, Chike and Cube, do not need balancing at a standstill, at ${h.gbp(velo('chike-e-kids').priceGBP)} and ${h.gbp(velo('cube-trike-family-hybrid').priceGBP)}. All are on the ${h.a('cargo-bike', 'cargo bike page')}.</p>`,
+<p>The ${h.a('urban-arrow-family-vs-gazelle-makki-load', 'Urban Arrow Family')} is dearer, with slightly more torque. The three-wheelers, Chike and Cube, do not need balancing at a standstill, at ${h.gbp(velo('chike-e-kids').priceGBP)} and ${h.gbp(velo('cube-trike-family-hybrid').priceGBP)}. All are on the ${h.a('cargo-bike', 'cargo bike page')}.</p>`,
   }),
   fiche('vanmoof-s6', 90, ['electric-hybrid-bike', 'vanmoof-s6-vs-cowboy-cross', 'electric-bike-insurance'], {
     card: 'Connected city bike with automatic gears: £3,098, 487 Wh, 23 kg.',

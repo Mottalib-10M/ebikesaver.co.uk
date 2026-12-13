@@ -7,5 +7,5 @@ const { id, duel } = Astro.props; const vs = duel.map(velo);
 ---
 <a href={route(id, 'en')} class="duel-card">
   <span class="duel-photos">{vs.map((v) => <img src={photoVelo(v, true)} width="480" height={Math.round(480 * v.photo.height / v.photo.width)} alt="" loading="lazy" decoding="async" />)}</span>
-  <strong>{vs.map(nomVelo).join(' or ')}</strong><small>{vs.map((v) => gbpRond(v.priceGBP)).join(' against ')}</small>
+  <strong>{vs.map(nomVelo).join(' or ')}</strong><small>{vs.map((v) => `${gbpRond(v.priceGBP)}${v.offerGBP ? ` (offer ${gbpRond(v.offerGBP)})` : ''}`).join(' against ')}</small>
 </a>
