@@ -61,13 +61,15 @@ const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to
   </script>
   <section data-chrome class="home-row"><div class="row-head"><h2>E-bikes from brands you know</h2><a href={tous} data-all>All {N} e-bikes</a></div><div class="bikes short">{CONNUS.map((v, i) => <BikeCard v={v} eager={i < 4} />)}</div></section>
   <section data-chrome class="home-row"><div class="row-head"><h2>The least expensive</h2><a href={route('cheap-electric-bike', lang)}>{label('cheap-electric-bike', lang)}</a></div><div class="bikes">{moinsChers.map((v) => <BikeCard v={v} />)}</div></section>
-  <section data-chrome class="home-row"><div class="row-head"><h2>A £3,000 e-bike through Cycle to Work</h2><a href={route('cycle-to-work-calculator', lang)}>With my salary</a></div>
+  <aside class="home-row"><div class="row-head"><h2>A £3,000 e-bike through Cycle to Work</h2><a href={route('cycle-to-work-calculator', lang)}>With my salary</a></div>
     <dl class="leads m-0">{exemples.map(([s, n, nom]) => { const r = H.M.c2w({ prix: 3000, salaire: s, nation: n }); return <div><dt>{H.gbp(s)}, {nom}</dt><dd class="m-0"><strong>{H.gbp(r.net)}</strong><span>{H.gbp(r.economie)} saved</span></dd></div>; })}</dl>
-    <p class="mt-2 text-sm text-navy-700">Twelve-month hire, no student loan, bike handed back. To keep it, add {H.pc(H.P.c2w.rachat.plus500[0])} of the price after a year, or {H.pc(H.P.c2w.rachat.plus500[4])} after four.</p></section>
+    <p class="mt-2 text-sm text-navy-700">Twelve-month hire, no student loan, bike handed back. To keep it, add {H.pc(H.P.c2w.rachat.plus500[0])} of the price after a year, or {H.pc(H.P.c2w.rachat.plus500[4])} after four.</p></aside>
   <section data-chrome class="home-row"><div class="row-head"><h2>What will you use it for?</h2></div><div class="needs">{besoins.map(([id, s, t, d]) => { const v = velo(s); return <a href={route(id, lang)} class="need"><img src={photoVelo(v, true)} width="480" height={Math.round(480 * v.photo.height / v.photo.width)} alt="" loading="lazy" decoding="async" /><strong>{t}</strong><small>{d}</small></a>; })}</div></section>
   <section data-chrome class="home-row"><div class="row-head"><h2>Two bikes, one choice</h2><a href={comparer}>Your own duel</a></div><div class="duels">{PAGES.filter((p) => p.duel).slice(0, 3).map((p) => <DuelCard id={p.id} duel={p.duel!} />)}</div></section>
-  <section data-chrome class="home-row"><div class="row-head"><h2>By brand</h2></div><div class="brands">{marques.map((m) => <a href={`${tous}?brand=${encodeURIComponent(m)}`}>{m}</a>)}</div></section>
-  <section data-chrome class="home-row"><div class="row-head"><h2>Work it out and read up</h2></div><ul class="m-0 grid list-none gap-x-8 p-0 sm:grid-cols-2">{guides.map((id) => <li class="border-b border-navy-200"><a href={route(id, lang)} class="block py-2.5 font-semibold text-navy-900 underline underline-offset-4">{label(id, lang)}</a></li>)}</ul></section>
+  <section data-chrome class="home-row home-end">
+    <div><h2 class="mb-2 text-2xl font-bold text-navy-900">By brand</h2><p class="brands">{marques.map((m) => <a href={`${tous}?brand=${encodeURIComponent(m)}`}>{m}</a>)}</p></div>
+    <div><h2 class="mb-2 text-2xl font-bold text-navy-900">Work it out and read up</h2><p class="m-0">{guides.map((id) => <a href={route(id, lang)} class="block border-b border-navy-200 py-2 font-semibold text-navy-900 underline underline-offset-4">{label(id, lang)}</a>)}</p></div>
+  </section>
   <Clamp text={x.resume(H)} lang={lang} id="clamp-home" sentences={1} class="mt-8" />
   <p class="mt-3 text-sm text-navy-800">Site published by <a href={route('about', lang)} class="underline">{AUTHOR_NAME}</a>. We sell no bikes, run no scheme and ask for no name, email or phone number.</p>
   <Fragment slot="fond" set:html={x.body(H)} />
