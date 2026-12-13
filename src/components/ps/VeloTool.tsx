@@ -317,7 +317,7 @@ export default function VeloTool({ id, mode, salaire: salPage, nation: nationPag
     const SIT_OPT = Object.entries(SITUATION_NOM).map(([value, label]) => ({ value, label })), ZONE_OPT = Object.entries(ZONE_NOM).map(([value, label]) => ({ value, label }));
     const employe = situation === 'salarie';
     champs = [{ options: SIT_OPT }, { options: ZONE_OPT }, ...(employe ? [{}, {}] : [])];
-    suppose = `Example for someone ${{ sans: 'retired, studying or not working', indep: 'self-employed', salarie: 'employed', pro: 'asking for a business or a group' }[situation]}, ${{ autre: 'in an English town without a scheme we know of' }[zone as 'autre'] ?? `in ${ZONE_NOM[zone]}`}`;
+    suppose = `Example for someone ${{ sans: 'without a job', indep: 'self-employed', salarie: 'employed', pro: 'asking for a business or a group' }[situation]}, ${{ autre: 'in an English town without a scheme we know of' }[zone as 'autre'] ?? `in ${ZONE_NOM[zone]}`}`;
     form = grille(<>
       <SelectField id={`${id}-situation`} label="You are" value={situation} onChange={(x) => { t('situation'); setSituation(x as Situation); }} options={SIT_OPT} />
       <SelectField id={`${id}-zone`} label="Where you live or work" value={zone} onChange={(x) => { t('zone'); setZone(x as Zone); }} options={ZONE_OPT} />

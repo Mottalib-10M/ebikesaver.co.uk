@@ -1,0 +1,177 @@
+
+> ebikesaver.co.uk@0.1.0 check:statique
+> python3 scripts/check-code.py . && npm run build && npx --no-install tsc --noEmit && npx vitest run && node scripts/typo-nbsp.mjs dist --check && node scripts/check-legal.mjs && python3 scripts/check-seo.py . && python3 scripts/check-unique.py . && python3 scripts/check-trame.py . && python3 scripts/check-liens.py . && node scripts/check-sources.mjs . && python3 scripts/check-simulateurs.py . && python3 scripts/check-hreflang.py . && python3 scripts/check-anglais.py . && python3 scripts/check-portefeuille.py . && python3 scripts/check-cookies.py . && node scripts/check-droits.mjs . && node scripts/check-copie.mjs . && python3 scripts/check-regles.py . && python3 scripts/check-motcle.py . && python3 scripts/check-charte.py . && python3 scripts/check-reste-autre-site.py . && node scripts/check-google.mjs . && bash $HOME/Documents/GitHub/_trame/test-naif/relever-statique.sh .
+
+check-code : 0 défaut (barre en bas, formateurs, tests sur dist/)
+
+> ebikesaver.co.uk@0.1.0 prebuild
+> node scripts/date-maj.mjs
+
+date-maj : 2026-12-13 (inchangée)
+
+> ebikesaver.co.uk@0.1.0 build
+> astro build && node scripts/typo-nbsp.mjs && python3 scripts/check-snippets.py dist
+
+21:35:45 [types] Generated 18ms
+21:35:45 [build] output: "static"
+21:35:45 [build] mode: "static"
+21:35:45 [build] directory: /Users/mottalib/Documents/GitHub/a-publier/Mottalib-10M/ebikesaver.co.uk/dist/
+21:35:45 [build] Collecting build info...
+21:35:45 [build] ✓ Completed in 33ms.
+21:35:45 [build] Building static entrypoints...
+21:35:46 [vite] ✓ built in 1.33s
+21:35:47 [vite] ✓ built in 715ms
+21:35:47 [build] Rearranging server assets...
+
+ generating static routes 
+21:35:47   ├─ /404.html (+11ms) 
+21:35:47   ├─ /embed/cycle-to-work-calculator/index.html (+18ms) 
+21:35:47   ├─ /en/about/index.html (+7ms) 
+21:35:47   ├─ /en/contact/index.html (+5ms) 
+21:35:47   ├─ /en/cookies/index.html (+4ms) 
+21:35:47   ├─ /en/editorial-policy/index.html (+4ms) 
+21:35:47   ├─ /en/legal-notice/index.html (+5ms) 
+21:35:47   ├─ /en/method/index.html (+7ms) 
+21:35:47   ├─ /en/privacy/index.html (+5ms) 
+21:35:47   ├─ /en/widget/index.html (+4ms) 
+21:35:47   ├─ /en/index.html (+14ms) 
+21:35:47   ├─ /en/electric-bikes/index.html (+16ms) 
+21:35:47   ├─ /en/compare-electric-bikes/index.html (+8ms) 
+21:35:47   ├─ /en/e-bike-grants/index.html (+5ms) 
+21:35:47   ├─ /en/best-electric-bike/index.html (+7ms) 
+21:35:47   ├─ /en/cycle-to-work-calculator/index.html (+5ms) 
+21:35:47   ├─ /en/electric-bike-finance/index.html (+6ms) 
+21:35:47   ├─ /en/brompton-electric-g-line/index.html (+4ms) 
+21:35:47   ├─ /en/cycle-to-work-scheme/index.html (+4ms) 
+21:35:47   ├─ /en/e-bike-vs-car/index.html (+4ms) 
+21:35:47   ├─ /en/electric-bike-laws-uk/index.html (+3ms) 
+21:35:47   ├─ /en/folding-electric-bike/index.html (+3ms) 
+21:35:47   ├─ /en/cargo-bike/index.html (+3ms) 
+21:35:47   ├─ /en/cycle-to-work-ownership-fee/index.html (+3ms) 
+21:35:47   ├─ /en/e-bike-charging-cost/index.html (+3ms) 
+21:35:47   ├─ /en/e-bike-throttle-uk/index.html (+2ms) 
+21:35:47   ├─ /en/tern-gsd-s10/index.html (+3ms) 
+21:35:47   ├─ /en/cycle-to-work-scotland/index.html (+2ms) 
+21:35:47   ├─ /en/electric-bike-battery/index.html (+4ms) 
+21:35:47   ├─ /en/electric-bike-conversion-kit/index.html (+2ms) 
+21:35:47   ├─ /en/electric-mountain-bike/index.html (+2ms) 
+21:35:47   ├─ /en/specialized-turbo-levo-4/index.html (+3ms) 
+21:35:47   ├─ /en/cycle-to-work-higher-rate/index.html (+2ms) 
+21:35:47   ├─ /en/electric-bike-insurance/index.html (+3ms) 
+21:35:47   ├─ /en/electric-hybrid-bike/index.html (+3ms) 
+21:35:47   ├─ /en/specialized-turbo-tero-4-eq/index.html (+3ms) 
+21:35:47   ├─ /en/lightweight-electric-bike/index.html (+2ms) 
+21:35:47   ├─ /en/step-through-electric-bike/index.html (+3ms) 
+21:35:47   ├─ /en/long-range-electric-bike/index.html (+3ms) 
+21:35:47   ├─ /en/electric-tricycle/index.html (+2ms) 
+21:35:47   ├─ /en/cheap-electric-bike/index.html (+6ms) 
+21:35:47   ├─ /en/cycle-to-work-student-loan/index.html (+2ms) 
+21:35:47   ├─ /en/tern-quick-haul-p9/index.html (+4ms) 
+21:35:47   ├─ /en/best-electric-bike-under-3000/index.html (+3ms) 
+21:35:47   ├─ /en/cycle-to-work-leaving-job/index.html (+3ms) 
+21:35:47   ├─ /en/decathlon-btwin-e-three-500/index.html (+3ms) 
+21:35:47   ├─ /en/cycle-to-work-2027/index.html (+4ms) 
+21:35:47   ├─ /en/urban-arrow-family/index.html (+3ms) 
+21:35:47   ├─ /en/gazelle-makki-load/index.html (+3ms) 
+21:35:47   ├─ /en/vanmoof-s6/index.html (+3ms) 
+21:35:47   ├─ /en/specialized-turbo-vado-3/index.html (+3ms) 
+21:35:47   ├─ /en/uto-pro20/index.html (+2ms) 
+21:35:47   ├─ /en/tenways-cgo600-pro/index.html (+3ms) 
+21:35:47   ├─ /en/brompton-electric-g-line-vs-uto-pro20/index.html (+6ms) 
+21:35:47   ├─ /en/uto-pro20-vs-heybike-helio-f/index.html (+5ms) 
+21:35:47   ├─ /en/tern-gsd-s10-vs-benno-boost-evo-6/index.html (+4ms) 
+21:35:47   ├─ /en/tern-gsd-s10-vs-quick-haul-long-d9/index.html (+5ms) 
+21:35:47   ├─ /en/tern-quick-haul-long-d9-vs-decathlon-e-three-500/index.html (+5ms) 
+21:35:47   ├─ /en/urban-arrow-family-vs-gazelle-makki-load/index.html (+3ms) 
+21:35:47   ├─ /en/urban-arrow-family-vs-tern-gsd-s10/index.html (+5ms) 
+21:35:47   ├─ /en/riese-muller-carrie-vs-urban-arrow-family/index.html (+3ms) 
+21:35:47   ├─ /en/specialized-turbo-tero-vs-canyon-pathlite-on/index.html (+5ms) 
+21:35:47   ├─ /en/specialized-vado-3-vs-turbo-tero-4/index.html (+6ms) 
+21:35:47   ├─ /en/canyon-pathlite-on-vs-kalkhoff-entice-3/index.html (+6ms) 
+21:35:47   ├─ /en/vanmoof-s6-vs-cowboy-cross/index.html (+5ms) 
+21:35:47   ├─ /en/vanmoof-s6-vs-tenways-cgo009/index.html (+6ms) 
+21:35:47   ├─ /en/tenways-cgo009-vs-engwe-n1-pro/index.html (+4ms) 
+21:35:47   ├─ /en/tenways-cgo600-pro-vs-heybike-ec-compact/index.html (+5ms) 
+21:35:47   ├─ /en/trek-verve-plus-3-vs-kalkhoff-image-3/index.html (+4ms) 
+21:35:47   ├─ /en/kalkhoff-image-3-vs-tenways-ago-t/index.html (+4ms) 
+21:35:47   ├─ /en/tenways-ago-t-vs-ago-air/index.html (+4ms) 
+21:35:47   ├─ /en/moustache-game-160-7-vs-specialized-levo-4/index.html (+4ms) 
+21:35:47   ├─ /en/cube-trike-family-vs-chike-e-kids/index.html (+4ms) 
+21:35:47   ├─ /en/tern-electric-bikes/index.html (+2ms) 
+21:35:47   ├─ /en/brompton-electric-bikes/index.html (+3ms) 
+21:35:47   ├─ /en/specialized-electric-bikes/index.html (+2ms) 
+21:35:47   ├─ /en/riese-muller-electric-bikes/index.html (+2ms) 
+21:35:47   ├─ /en/tenways-electric-bikes/index.html (+2ms) 
+21:35:47   ├─ /en/cube-electric-bikes/index.html (+2ms) 
+21:35:47   ├─ /en/gazelle-electric-bikes/index.html (+2ms) 
+21:35:47   ├─ /en/moustache-electric-bikes/index.html (+2ms) 
+21:35:47   ├─ /index.html (+5ms) 
+21:35:47 ✓ Completed in 411ms.
+
+21:35:47 [build] ✓ Completed in 2.50s.
+21:35:47 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+21:35:47 [build] 82 page(s) built in 2.58s
+21:35:47 [build] Complete!
+typo-nbsp: 1 espace(s) rendue(s) insécable(s) dans 1 page(s)
+check-snippets : 73 pages indexables, titres 50-60, descriptions 150-160, ordre des mots et unicite conformes
+
+ RUN  v4.1.12 /Users/mottalib/Documents/GitHub/a-publier/Mottalib-10M/ebikesaver.co.uk
+
+
+ Test Files  16 passed (16)
+      Tests  217 passed (217)
+   Start at  21:35:52
+   Duration  1.22s (transform 2.35s, setup 0ms, import 3.46s, tests 1.47s, environment 2ms)
+
+typo-nbsp: 0 espace(s) à corriger dans 0 page(s)
+typo-nbsp: 0 décimale(s) avec un point dans une langue à virgule
+typo-nbsp: 0 pourcentage(s) écrit(s) mal placé(s) : « 20 % » là où la langue écrit « 20% », ou après le nombre en turc, qui écrit « %20 » (souvent dans un composant React : corriger la source)
+typo-nbsp: 0 mot(s) français sans accent ou avec un accent faux
+Identité légale complète, aucune mention provisoire.
+. : 73 pages indexables, 0 à corriger
+
+. : 73 pages comparées, 0 paire(s) trop proches, 0 question(s) recyclée(s)
+
+. : 81 pages, 0 à corriger, 0 question(s) de FAQ recyclée(s)
+. : 83 pages, 0 cible(s) morte(s), 0 lien(s) a corriger, 0 route(s) vide(s)
+check-sources: 121 source(s) (117 vivante(s) il y a moins de 24 h, non redemandée(s)), 0 morte(s), 0 injoignable(s), 1 bloquée(s) aux robots
+  ? 403 https://energysavingtrust.org.uk/grants-and-loans/ebike-loan/  (à vérifier à la main)
+   (avertissement) /en/best-electric-bike/ : liste courte réglée d'avance (outil-best-electric-bike-nation) dans « outil-best-electric-bike » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/best-electric-bike/ : liste courte réglée d'avance (outil-best-electric-bike-pret) dans « outil-best-electric-bike » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-2027/ : liste courte réglée d'avance (outil-cycle-to-work-2027-bande) dans « outil-cycle-to-work-2027 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-2027/ : liste courte réglée d'avance (outil-cycle-to-work-2027-duree) dans « outil-cycle-to-work-2027 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-calculator/ : liste courte réglée d'avance (outil-cycle-to-work-calculator-bande) dans « outil-cycle-to-work-calculator » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-calculator/ : liste courte réglée d'avance (outil-cycle-to-work-calculator-duree) dans « outil-cycle-to-work-calculator » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-calculator/ : liste courte réglée d'avance (outil-cycle-to-work-calculator-nation) dans « outil-cycle-to-work-calculator » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-calculator/ : liste courte réglée d'avance (outil-cycle-to-work-calculator-pret) dans « outil-cycle-to-work-calculator » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-leaving-job/ : liste courte réglée d'avance (outil-cycle-to-work-leaving-job-duree) dans « outil-cycle-to-work-leaving-job » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-scheme/ : liste courte réglée d'avance (outil-cycle-to-work-scheme-bande) dans « outil-cycle-to-work-scheme » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/cycle-to-work-scheme/ : liste courte réglée d'avance (outil-cycle-to-work-scheme-duree) dans « outil-cycle-to-work-scheme » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/e-bike-grants/ : liste courte réglée d'avance (outil-e-bike-grants-situation) dans « outil-e-bike-grants » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/electric-bike-insurance/ : liste courte réglée d'avance (outil-electric-bike-insurance-accel) dans « outil-electric-bike-insurance » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/electric-bike-laws-uk/ : liste courte réglée d'avance (outil-electric-bike-laws-uk-accel) dans « outil-electric-bike-laws-uk » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+. : 71 page(s) de contenu, 0 sans simulateur, 0 défaut(s) d'outil (doublon, citation)
+. : 73 pages, 0 avec hreflang, 0 à corriger
+. : site anglophone, contrôle sans objet.
+check-portefeuille : 0 paragraphe(s) copiés, 0 site(s) du portefeuille liés, 60 sites comparés.
+check-cookies : 0 défaut (82 pages, Clarity sur 0, GA4 G-K0M0BXPB74 sur 80, langues en)
+check-droits : 81 page(s) lues dans dist ; licences citées : CC BY ; workflow planifié : non
+  (a) liens soumis à autorisation (citer l’organisme sans lien : titre, adresse en texte, date) : 0
+  (b) relais juridique présenté comme officiel (lien vers le texte officiel, ou « relais non officiel ») : 0
+  (c) copie web.archive.org présentée comme officielle (écrire « copie archivée du JJ/MM/AAAA ») : 0
+  (d) attribution de licence absente du pied de page : 0
+  (e) promesse de mise à jour sans workflow planifié (écrire « lu le JJ/MM/AAAA, mise à jour manuelle ») : 0
+check-droits : 0 défaut
+check-copie : sans objet (pas de data/textes-sources/*.txt)
+  trame        ok         site le plus proche : pestquotecheck.com (28 % de blocs en commun)
+  chiffres     ok         date de mise à jour visible · 6 source(s) officielle(s) liée(s)
+  credibilite  ok         À propos lié · méthode liée
+  reseau       ok         liens vers : aucun site du portefeuille
+  publicite    ok         0 emplacement(s) publicitaire(s) sur l’accueil
+check-regles : 405 accueils comparés, 0 règle(s) KO ou à revoir
+check-motcle : 0/71 page(s) où le terme-clé du titre manque {}
+check-charte : 45 fichier(s), 24 couleur(s) de la charte, 0 couple(s) fond / texte trop pâle(s)
+check-reste-autre-site : 9 page(s) de service et légales, 7 fichier(s) du gabarit, 0 reste(s) d’un autre site
+  ?? mise à jour automatique : état illisible (gh absent ou dépôt sans remote)
+check-google : 73 page(s) lues, 0 défaut(s), 1 à regarder
+relever-statique : check:statique vert relevé pour d90a251 (reports/logs/.statique-ok)
