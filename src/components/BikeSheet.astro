@@ -11,6 +11,11 @@ const c = coutC2W(v), S = P.exemple.valeurs.salaire, calc = `${route('cycle-to-w
 const autres = VELOS_BRUTS.filter((x) => x !== v).sort((a, b) => nomVelo(a).localeCompare(nomVelo(b), 'en'));
 const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh} Wh` : VIDE], ['Weight', v.weightKg ? `${v.weightKg.toLocaleString('en-GB', { maximumFractionDigits: 1 })} kg` : VIDE], ['Range claimed', v.rangeMiles ? `${v.rangeMiles} miles` : VIDE], ['Torque', v.torqueNm ? `${v.torqueNm} Nm` : VIDE]];
 ---
+<form action={route('compare-electric-bikes', 'en')} method="get" class="filters sheet-compare" data-chrome>
+  <input type="hidden" name="a" value={v.slug} />
+  <label class="f-wide">{`Compare the ${v.model} with`}<select name="b" required><option value="" selected disabled>Choose a bike</option>{autres.map((x) => <option value={x.slug}>{nomVelo(x)}</option>)}</select></label>
+  <button type="submit" class="btn">Compare</button>
+</form>
 <div class="sheet">
   <figure class="m-0">
     <img src={photoVelo(v)} width={v.photo.width} height={v.photo.height} alt={altVelo(v)} fetchpriority="high" class="bike-photo" />
@@ -18,7 +23,7 @@ const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh}
   </figure>
   <div>
     <p class="m-0"><span class="sheet-price">{gbpRond(v.priceGBP)}</span>{v.offerGBP && <span class="ml-2 text-sm">list price; on offer at {gbpRond(v.offerGBP)} when read</span>}</p>
-    <p class="m-0 text-sm text-navy-700">{v.version}. Price: <a href={v.specUrl} rel="nofollow noopener" target="_blank" class="underline">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}.</p>
+    <p class="m-0 text-sm text-navy-700">{v.version[0].toUpperCase() + v.version.slice(1)}. Price: <a href={v.specUrl} rel="nofollow noopener" target="_blank" class="underline">{v.priceSource}</a>, read on {displayDate(v.specRead, 'en-GB')}{v.priceNote ? `; ${v.priceNote}` : ''}.</p>
     <dl class="sheet-keys">{cles.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
     <div class="sheet-c2w" data-resultat>
       <p class="m-0 font-bold">Through Cycle to Work, worked out</p>
@@ -29,8 +34,3 @@ const cles: Array<[string, string]> = [['Battery', v.batteryWh ? `${v.batteryWh}
     <p class="mb-0 mt-2 text-sm"><strong>UK e-bike limits:</strong> {EAPC_TEXTE[v.eapc]}. <a href={route('electric-bike-laws-uk', 'en')} class="underline">Check a plate</a></p>
   </div>
 </div>
-<form action={route('compare-electric-bikes', 'en')} method="get" class="filters mt-4" data-chrome>
-  <input type="hidden" name="a" value={v.slug} />
-  <label class="f-wide">{`Compare the ${v.model} with`}<select name="b" required><option value="" selected disabled>Choose a bike</option>{autres.map((x) => <option value={x.slug}>{nomVelo(x)}</option>)}</select></label>
-  <button type="submit" class="btn">Compare</button>
-</form>

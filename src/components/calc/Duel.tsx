@@ -4,7 +4,7 @@ import { avances, donnees, indecis, pourQui, VIDE } from '../../lib/duel';
 
 type P = { a: Velo; b: Velo; hrefs: Record<string, string> };
 export function Ring({ a, b, hrefs }: P) {
-  return <div className="ring">{[a, b].map((v) => (
+  return <div className="face">{[a, b].map((v) => (
     <figure key={v.slug}>
       <img className="bike-photo" src={photoVelo(v)} width={v.photo.width} height={v.photo.height} alt={altVelo(v)} decoding="async" />
       <a href={hrefs[v.slug]} className="bike-name">{nomVelo(v)}</a>
