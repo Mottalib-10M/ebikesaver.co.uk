@@ -46,7 +46,7 @@ const guides = ['cycle-to-work-scheme', 'cycle-to-work-ownership-fee', 'cycle-to
         <label for="bike" class="mb-1 block font-bold">Find your e-bike</label>
         <div class="finder"><select id="bike" name="a"><option value="" selected>{`Choose from ${N} bikes`}</option>{[...VELOS_BRUTS].sort((a, b) => nomVelo(a).localeCompare(nomVelo(b), 'en')).map((v) => <option value={v.slug} data-href={hrefVelo(v)}>{nomVelo(v)}</option>)}</select><button type="submit" class="btn">View</button></div>
       </form>
-      <div class="home-doors">
+      <div class="home-doors" data-resultat>
         <a href={route('cycle-to-work-calculator', lang)}><strong>Cycle to Work calculator</strong><span>Your real cost after tax, fee included</span></a>
         <a href={route('electric-bike-laws-uk', lang)}><strong>Is it legal?</strong><span>Check a bike against 250 W and 15.5 mph</span></a>
         <a href={comparer}><strong>Compare two bikes</strong><span>Price, battery, weight, side by side</span></a>
